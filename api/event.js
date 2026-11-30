@@ -4,6 +4,7 @@ const SITE_ORIGIN = "https://awnbeat.com";
 const APP_STORE_URL = "https://apps.apple.com/us/app/awnbeat/id6789319121";
 // The iOS app routes awnbeat://events/<uuid> to the event (AppDeepLinkParser in MainTabView.swift).
 const APP_EVENT_URL_PREFIX = "awnbeat://events/";
+const { posthogSnippet } = require("./_posthog");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -487,6 +488,10 @@ function pageHtml({ title, hostName, canonicalUrl, indexable, when, appEventId, 
     <a class="app-store-badge" href="${APP_STORE_URL}" target="_blank" rel="noopener" aria-label="Download Awnbeat on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store"></a>
   </div>
   ${joinScript}
+  ${posthogSnippet({
+    pageviewProperties: isUuid(appEventId) ? { event_id: appEventId } : {},
+    onLoadEvents: isUuid(appEventId) ? [{ event: "event_page_viewed", properties: { event_id: appEventId } }] : []
+  })}
 </body>
 </html>`;
 }

@@ -2,6 +2,7 @@
 // Visual style matches the public event page (api/event.js, "Event unavailable" state).
 const allowedKinds = new Set(["communities", "groups", "posts", "profile", "chats"]);
 const APP_STORE_URL = "https://apps.apple.com/us/app/awnbeat/id6789319121";
+const { posthogSnippet } = require("./_posthog");
 
 function pageHtml(url) {
   return `<!doctype html>
@@ -178,6 +179,7 @@ function pageHtml(url) {
     </main>
     <a class="app-store-badge" href="${APP_STORE_URL}" target="_blank" rel="noopener" aria-label="Download Awnbeat on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store"></a>
   </div>
+  ${posthogSnippet()}
 </body>
 </html>`;
 }
@@ -200,6 +202,6 @@ module.exports = function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   return res.status(200).send(pageHtml(url));
 };
