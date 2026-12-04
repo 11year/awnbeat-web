@@ -1,0 +1,46 @@
+.competition-intro { display: grid; gap: 5px; text-align: center; }
+.competition-intro h1 { font-size: 1.5rem; }
+.competition-intro p { font-size: .875rem; color: var(--secondary); }
+.league .media { width: 100%; }
+.league .gallery { border-radius: 0; }
+.league .slide { height: 200px; }
+.league .competition-intro h1 { font-size: 1.375rem; }
+.tournament .slide { aspect-ratio: auto; }
+.tournament .slide .photo { position: relative; display: block; height: auto; max-height: 540px; }
+.tournament .slide .activity { position: absolute; inset: 0; }
+.tournament .slide { min-height: 140px; }
+.competition-actions { display: flex; justify-content: space-between; align-items: center; }
+.competition .join { width: auto; min-height: 44px; padding: 8px 24px; }
+.competition-card { padding: 16px; border-radius: 16px; display: grid; gap: 10px; }
+.competition-card h3 { font-size: .9375rem; margin: 8px 0 0; }
+.competition-card .long-text { font-size: .9375rem; margin: 0; }
+.competition-card summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.competition-card summary span { float: right; font-size: .875rem; }
+.competition-card details .map { margin-top: 8px; }
+.competition .muted { color: var(--secondary); font-size: .8125rem; }
+.competition-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 3px 2px 6px; scrollbar-width: thin; }
+.competition-tabs a { flex: 0 0 auto; display: grid; place-items: center; padding: 8px 14px; min-height: 40px; border: 1px solid #8884; border-radius: 30px; font-size: .875rem; font-weight: 600; }
+.competition-tabs a[aria-current] { color: #241206; background: #fa9959; border-color: #fa9959; }
+#competition-board, .competition-panel { display: grid; gap: 14px; min-width: 0; }
+.competition-panel[hidden], .competition .join[hidden] { display: none; }
+.match { display: grid; gap: 4px; border-top: 1px solid #8884; padding: 10px 0; }
+.match-side { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.match-side.winner { font-weight: 700; }
+a.match .muted { text-decoration: underline; }
+.team-list { list-style: none; margin: 0; padding: 0; }
+.team-list li { border-top: 1px solid #8884; padding-block: 9px; }
+.standings { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.standings th, .standings td { padding: 8px 3px; text-align: center; border-bottom: 1px solid #8884; }
+.standings th:first-child { text-align: left; }
+.season-totals { display: flex; gap: 30px; margin: 0; }
+.season-totals div { display: flex; flex-direction: column-reverse; }
+.season-totals dt { font-size: .8125rem; color: var(--secondary); }
+.season-totals dd { margin: 0; font-size: 1.375rem; font-weight: 700; }
+.competition-link { text-decoration: underline; justify-self: start; padding-block: 8px; }
+.league .competition-tabs { gap: 0; align-items: center; padding: 2px; background: #8882; border: 1px solid #fff7; border-radius: 999px; }
+.league .competition-tabs a { flex: 1 1 auto; min-height: 36px; padding: 6px 2px; font-size: clamp(.6rem, 2.75vw, .76rem); border: 0; }
+.season-picker { text-align: center; }
+.season-picker a { display: block; padding: 6px; }
+.season-picker a[aria-current] { font-weight: 700; }
+.tournament .media { width: 100%; }
+.tournament .slide .photo[hidden] { display: none; }

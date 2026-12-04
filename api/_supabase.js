@@ -44,13 +44,21 @@ function isUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
 }
 
-async function fetchPublicEvent(eventId) {
+const DETAIL_COLUMNS = [
+  EVENT_COLUMNS, "short_description", "location_name", "latitude", "longitude",
+  "group_id", "background_theme", "additional_image_urls", "event_link",
+  "custom_sections", "pay_what_you_can", "is_recurring", "recurrence_rule",
+  "recurrence_weekdays", "recurrence_month_day", "completed_at",
+  "category:categories!events_category_id_fkey(slug)"
+].join(",");
+
+async function fetchPublicEvent(eventId, { detail = false } = {}) {
   const trimmedEventId = String(eventId || "").trim();
 
   if (!trimmedEventId) return null;
 
   const params = new URLSearchParams({
-    select: EVENT_COLUMNS,
+    select: detail ? DETAIL_COLUMNS : EVENT_COLUMNS,
     visibility: "eq.public",
     status: "eq.published",
     limit: "1"
@@ -96,28 +104,18 @@ async function fetchUpcomingPublicEventsForSitemap() {
   return Array.isArray(rows) ? rows : [];
 }
 
-async function fetchEventHighlights(eventId) {
-  if (!isUuid(eventId)) return [];
+async function publicRows(table, filters) {
+  const params = new URLSearchParams(filters);
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, { headers: supabaseHeaders() });
+  if (!response.ok) return [];
+  return response.json();
+}
 
-  const params = new URLSearchParams({
-    select: "highlights!inner(name,is_active,sort_order)",
-    event_id: `eq.${eventId}`,
-    "highlights.is_active": "eq.true"
+function fetchGuestPreview(id) {
+  return publicRows("event_rsvps", {
+    select: "user:users!event_rsvps_user_id_fkey(name,photo_url)",
+    event_id: `eq.${id}`, status: "eq.going", order: "created_at.asc", limit: "3"
   });
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/event_highlights?${params.toString()}`, {
-    headers: supabaseHeaders({ Accept: "application/json" })
-  });
-  if (!response.ok) throw new Error(`Event highlights lookup failed with ${response.status}`);
-
-  const rows = await response.json();
-  if (!Array.isArray(rows)) return [];
-
-  return rows
-    .map((row) => row.highlights)
-    .filter((highlight) => highlight?.is_active && typeof highlight.name === "string")
-    .sort((a, b) => (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER)
-      || a.name.localeCompare(b.name))
-    .map((highlight) => highlight.name);
 }
 
 async function upsertGuestRsvp({ eventId, name, phoneE164, notes }) {
@@ -163,7 +161,13 @@ async function upsertGuestRsvp({ eventId, name, phoneE164, notes }) {
 }
 
 
-async function fetchHost(userId) {
+async function fetchHost(userId, groupId) {
+  if (isUuid(groupId)) {
+    const params = new URLSearchParams({ select: "name,photo_url", id: `eq.${groupId}`, limit: "1" });
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/groups?${params}`, { headers: supabaseHeaders() });
+    const group = response.ok && (await response.json())[0];
+    if (group?.name) return { name: group.name, photoUrl: group.photo_url, path: `/groups/${groupId}` };
+  }
   const trimmedUserId = String(userId || "").trim();
   if (!trimmedUserId) return { name: "", photoUrl: "" };
 
@@ -184,13 +188,28 @@ async function fetchHost(userId) {
   const name = String(user?.name || "").replace(/\s+/g, " ").trim();
   const username = String(user?.username || "").replace(/\s+/g, " ").trim();
   const photoUrl = String(user?.photo_url || "").trim();
-  return { name: name || username, photoUrl };
+  return { name: name || username, photoUrl, path: user && isUuid(userId) ? `/profile/${userId}` : "" };
+}
+
+// Only publish keys explicitly intended for untrusted browser clients.
+function browserAuthConfig() {
+  let key = "";
+  if (SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+    key = SUPABASE_ANON_KEY;
+  } else {
+    try {
+      const claims = JSON.parse(Buffer.from(SUPABASE_ANON_KEY.split(".")[1], "base64url"));
+      if (claims.role === "anon") key = SUPABASE_ANON_KEY;
+    } catch { /* A misconfigured key must stay on the server. */ }
+  }
+  return { url: SUPABASE_URL, key };
 }
 
 module.exports = {
+  browserAuthConfig,
   fetchPublicEvent,
-  fetchEventHighlights,
   fetchHost,
+  fetchGuestPreview,
   fetchUpcomingPublicEventsForSitemap,
   isUuid,
   upsertGuestRsvp

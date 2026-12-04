@@ -34,7 +34,7 @@ function posthogSnippet({ pageviewProperties, onLoadEvents } = {}) {
   };
   document.head.appendChild(script);
   document.addEventListener("click", function (event) {
-    var target = event.target && event.target.closest ? event.target.closest("a.join, a.open-app, a.app-store-badge") : null;
+    var target = event.target && event.target.closest ? event.target.closest("button.join, a.join, a.open-app, a.app-store-badge") : null;
     if (!target) return;
     var name = (target.classList && target.classList.contains("app-store-badge")) || (target.closest && target.closest("a.app-store-badge"))
       ? "app_store_clicked"

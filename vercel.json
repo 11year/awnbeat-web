@@ -54,6 +54,18 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/web/tournaments/:eventId",
+      "destination": "/api/event?eventId=:eventId&kind=tournament"
+    },
+    {
+      "source": "/web/leagues/:entityId",
+      "destination": "/api/open-app?resource=groups&entityId=:entityId&view=league"
+    },
+    {
+      "source": "/web/events/:eventId",
+      "destination": "/api/event?eventId=:eventId"
+    },
+    {
       "source": "/events/:eventId",
       "destination": "/api/event?eventId=:eventId"
     },
