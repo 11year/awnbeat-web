@@ -37,6 +37,7 @@ function detailPage(event, host, photos, guests) {
   const start = Date.parse(event.start_time);
   const end = Date.parse(event.end_time);
   const active = !event.completed_at && !((Number.isFinite(end) ? end : start) < Date.now());
+  const canJoin = active && start > Date.now();
   const dates = Number.isFinite(start) && dateLabels(new Date(start), new Date(end), event.timezone);
   const address = event.address?.trim();
   const venue = event.location_name?.trim();
@@ -51,7 +52,7 @@ function detailPage(event, host, photos, guests) {
   const link = webUrl(event.event_link);
   const count = event.attendee_count;
   const webLink = `${SITE_ORIGIN}/web/events/${event.id}`;
-  return `<main class="phone ${active ? "active" : ""}">
+  return `<main class="phone ${canJoin ? "active" : ""}">
     ${header}
     ${media(event, photos)}
     <div class="content">
@@ -71,7 +72,7 @@ function detailPage(event, host, photos, guests) {
       ${active ? map.preview : ""}
       ${footer}
     </div>
-    ${active ? `<div class="join-bar"><button class="join" id="join-event" type="button">Join</button></div>` : ""}
+    ${canJoin ? `<div class="join-bar"><a class="join" href="/dashboard/?join=${encodeURIComponent(event.id)}">Join on web</a></div>` : ""}
     ${dialogs(appAttrs, webLink)}
   </main>`;
 }

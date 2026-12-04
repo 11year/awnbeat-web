@@ -40,7 +40,7 @@
   function showAccount() {
     showPanel(account, joining ? "Continue joining" : "Your account");
     dialog.querySelector("#auth-identity").textContent = session?.user?.email || "Signed in";
-    proceed.hidden = !joining || !join;
+    if (proceed) proceed.hidden = !joining || !join;
   }
 
   function openPrompt(forJoin) {
@@ -131,7 +131,7 @@
   }
 
   function rememberEvent() {
-    localStorage.setItem(returnKey, JSON.stringify({ path: location.pathname, join: joining }));
+    localStorage.setItem(returnKey, JSON.stringify({ path: location.pathname, dashboardSearch: location.pathname.startsWith("/dashboard") ? location.search : "", join: joining }));
   }
 
   // Track the actual Supabase session, including refresh and cross-tab sign-out.
@@ -163,6 +163,7 @@
 
   function updateSession(next) {
     session = next;
+    document.dispatchEvent(new CustomEvent("awn-account", { detail: { client, user: next?.user || null } }));
     updateBoard(session?.access_token);
     header.textContent = session ? "Account" : "Sign in";
     if (dialog.open && session && !busy && account.hidden) {
@@ -309,7 +310,7 @@
         if (data.user?.identities?.length === 0) localStorage.removeItem(key);
         resetProfile();
         showOptions();
-        message.textContent = "Check your email to confirm your account, then return to this event.";
+        message.textContent = "Check your email to confirm your account, then return to Awnbeat.";
       }
     });
   });
@@ -345,6 +346,11 @@
         if (error) throw error;
         await finishSignIn(data.session);
       });
+    }
+    if (document.querySelector("#action-dialog")) {
+      const { data } = await auth.getSession();
+      updateSession(data.session);
+      document.dispatchEvent(new Event("awn-auth-ready"));
     }
   }
   initialize().catch(() => {

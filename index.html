@@ -2292,6 +2292,7 @@
       }
 
     }
+    .dashboard-entry { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
   </style>
 </head>
 
@@ -2342,6 +2343,7 @@
           <h1><span class="hero-title-line" data-i18n="heroFirst">Find Your Next Reason</span><br><span data-i18n="heroSecond">to Get Moving</span></h1>
           <p class="lede" data-i18n="heroLede">Discover local teams, leagues, meetups, and places to play, all in one app.</p>
 
+          <a class="dashboard-entry" href="/dashboard/" data-i18n="dashboard">Open web dashboard</a>
           <div class="app-download-block">
             <a class="app-store-badge" href="https://apps.apple.com/us/app/awnbeat/id6789319121" target="_blank" rel="noopener" aria-label="Download Awnbeat on the App Store"><img src="app-store-badge.svg" alt="Download on the App Store"></a>
             <div class="app-qr-row">
@@ -2530,6 +2532,7 @@
           </div>
           <span>© <span id="year">2026</span> Awnbeat Inc.</span>
           <nav class="footer-links" aria-label="Footer navigation">
+            <a href="/dashboard/" data-i18n="dashboard">Open web dashboard</a>
             <a href="/support/" data-i18n="support">Support</a>
             <a href="/terms/" data-i18n="terms">Terms</a>
             <a href="/privacy/" data-i18n="privacy">Privacy</a>
@@ -2545,6 +2548,7 @@
 
     const translations = {
       en: {
+        dashboard: "Open web dashboard",
         share: "Share", linkCopied: "Link copied", copyPrompt: "Copy this link:", shareText: "Find your next activity with Awnbeat.",
         heroFirst: "Find Your Next Reason", heroSecond: "to Get Moving", heroLede: "Discover local teams, leagues, meetups, and places to play, all in one app.", waitlist: "Join the waitlist", howItWorks: "See how it works", comingSoon: "Awnbeat is coming soon", comingSoonLede: "Join the early community and be first to hear when the app launches.",
         discoverTitle: "Make Room for More Play", discoverLede: "A weekend meetup. A local league. A new place to work out. Explore sports and fitness around you, and picture what’s next.", exploreExperience: "Explore the experience",
@@ -2552,6 +2556,7 @@
         communityTitle: "Play More. Connect More.", communityLede: "Follow groups you love, meet people at your level and keep every leagues, games and more on one profile.", buildWithUs: "Build with us", download: "Get outside with Awnbeat", getApp: "Get the Awnbeat App", qrLede: "Scan the QR code to get the app or download from the app store", support: "Support", terms: "Terms", privacy: "Privacy", instagram: "Instagram"
       },
       es: {
+        dashboard: "Abrir el panel web",
         share: "Compartir", linkCopied: "Enlace copiado", copyPrompt: "Copia este enlace:", shareText: "Encuentra tu próxima actividad con Awnbeat.",
         heroFirst: "Actividad y comunidad", heroSecond: "sin complicaciones", heroLede: "Descubre actividades locales, conecta con tu comunidad y ponte en movimiento fácilmente", waitlist: "Únete a la lista de espera", howItWorks: "Así funciona", comingSoon: "Awnbeat llegará pronto", comingSoonLede: "Únete a la comunidad inicial y entérate primero cuando se lance la app.",
         discoverTitle: "Mantente en forma, diviértete", discoverLede: "Desde partidos improvisados hasta actividades sociales, encuentra nuevos pasatiempos y eventos que te hagan salir", exploreExperience: "Explora la experiencia",
@@ -2559,6 +2564,7 @@
         communityTitle: "Comunidad para todos", communityLede: "El deporte y el fitness son cosas que todos entendemos, una experiencia compartida que conecta a las personas en todas partes", buildWithUs: "Construye con nosotros", download: "Sal al aire libre con Awnbeat", getApp: "Obtén la app de Awnbeat", qrLede: "Escanea el código QR para obtener la app o descárgala desde App Store", support: "Soporte", terms: "Términos", privacy: "Privacidad", instagram: "Instagram"
       },
       ar: {
+        dashboard: "فتح لوحة التحكم",
         share: "مشاركة", linkCopied: "تم نسخ الرابط", copyPrompt: "انسخ هذا الرابط:", shareText: "اعثر على نشاطك القادم مع Awnbeat.",
         heroFirst: "النشاط والمجتمع", heroSecond: "بكل سهولة", heroLede: "اكتشف الأنشطة المحلية، وتواصل مع مجتمعك، وانطلق بسهولة", waitlist: "انضم إلى قائمة الانتظار", howItWorks: "كيف يعمل", comingSoon: "Awnbeat قريبًا", comingSoonLede: "انضم إلى المجتمع المبكر وكن أول من يعرف عند إطلاق التطبيق.",
         discoverTitle: "حافظ على لياقتك واستمتع", discoverLede: "من المباريات العفوية إلى الأنشطة الاجتماعية، اعثر على هوايات وفعاليات جديدة تدعوك للخروج", exploreExperience: "استكشف التجربة",
@@ -2566,6 +2572,7 @@
         communityTitle: "مجتمع للجميع", communityLede: "الرياضة واللياقة أشياء نفهمها جميعًا، تجربة مشتركة تربط الناس في كل مكان", buildWithUs: "ابنِ معنا", download: "انطلق إلى الخارج مع Awnbeat", getApp: "احصل على تطبيق Awnbeat", qrLede: "امسح رمز QR للحصول على التطبيق أو نزّله من App Store", support: "الدعم", terms: "الشروط", privacy: "الخصوصية", instagram: "إنستغرام"
       },
       vi: {
+        dashboard: "Mở bảng điều khiển web",
         share: "Chia sẻ", linkCopied: "Đã sao chép liên kết", copyPrompt: "Sao chép liên kết này:", shareText: "Tìm hoạt động tiếp theo của bạn cùng Awnbeat.",
         heroFirst: "Hoạt động và cộng đồng", heroSecond: "thật dễ dàng", heroLede: "Khám phá hoạt động địa phương, kết nối với cộng đồng và vận động thật dễ dàng", waitlist: "Tham gia danh sách chờ", howItWorks: "Cách hoạt động", comingSoon: "Awnbeat sắp ra mắt", comingSoonLede: "Tham gia cộng đồng sớm và là người đầu tiên biết khi ứng dụng ra mắt.",
         discoverTitle: "Khỏe mạnh, vui vẻ", discoverLede: "Từ các trận đấu tự phát đến hoạt động xã hội, hãy tìm sở thích và sự kiện mới đưa bạn ra ngoài", exploreExperience: "Khám phá trải nghiệm",
@@ -2573,6 +2580,7 @@
         communityTitle: "Cộng đồng cho mọi người", communityLede: "Thể thao và thể chất là những điều chúng ta đều hiểu, một trải nghiệm chung kết nối mọi người ở khắp nơi", buildWithUs: "Cùng xây dựng với chúng tôi", download: "Ra ngoài cùng Awnbeat", getApp: "Tải ứng dụng Awnbeat", qrLede: "Quét mã QR để tải ứng dụng hoặc tải từ App Store", support: "Hỗ trợ", terms: "Điều khoản", privacy: "Quyền riêng tư", instagram: "Instagram"
       },
       hi: {
+        dashboard: "वेब डैशबोर्ड खोलें",
         share: "साझा करें", linkCopied: "लिंक कॉपी हो गया", copyPrompt: "इस लिंक को कॉपी करें:", shareText: "Awnbeat के साथ अपनी अगली गतिविधि खोजें।",
         heroFirst: "गतिविधि और समुदाय", heroSecond: "आसान बनाया", heroLede: "स्थानीय गतिविधियाँ खोजें, अपने समुदाय से जुड़ें और आसानी से सक्रिय हों", waitlist: "प्रतीक्षा सूची में जुड़ें", howItWorks: "यह कैसे काम करता है", comingSoon: "Awnbeat जल्द आ रहा है", comingSoonLede: "शुरुआती समुदाय से जुड़ें और ऐप लॉन्च होने की खबर सबसे पहले पाएं।",
         discoverTitle: "फिट रहें, मज़े करें", discoverLede: "अनौपचारिक खेलों से सामाजिक गतिविधियों तक, नई रुचियाँ और कार्यक्रम खोजें जो आपको बाहर ले जाएँ", exploreExperience: "अनुभव जानें",
@@ -2580,6 +2588,7 @@
         communityTitle: "सबके लिए समुदाय", communityLede: "खेल और फिटनेस ऐसी चीज़ें हैं जिन्हें हम सभी समझते हैं, एक साझा अनुभव जो हर जगह लोगों को जोड़ता है", buildWithUs: "हमारे साथ बनाएं", download: "Awnbeat के साथ बाहर निकलें", getApp: "Awnbeat ऐप प्राप्त करें", qrLede: "ऐप पाने के लिए QR कोड स्कैन करें या App Store से डाउनलोड करें", support: "सहायता", terms: "शर्तें", privacy: "गोपनीयता", instagram: "Instagram"
       },
       ko: {
+        dashboard: "웹 대시보드 열기",
         share: "공유", linkCopied: "링크가 복사되었습니다", copyPrompt: "이 링크를 복사하세요:", shareText: "Awnbeat에서 다음 활동을 찾아보세요.",
         heroFirst: "활동과 커뮤니티를", heroSecond: "더 쉽게", heroLede: "지역 활동을 발견하고, 커뮤니티와 연결되며, 쉽게 움직여 보세요", waitlist: "대기 명단에 참여", howItWorks: "이용 방법", comingSoon: "Awnbeat이 곧 출시됩니다", comingSoonLede: "얼리 커뮤니티에 참여하고 앱 출시 소식을 가장 먼저 받아 보세요.",
         discoverTitle: "건강하게, 즐겁게", discoverLede: "즉석 경기부터 사교 활동까지, 밖으로 나가게 하는 새로운 취미와 이벤트를 찾아보세요", exploreExperience: "경험 살펴보기",
@@ -2587,6 +2596,7 @@
         communityTitle: "모두를 위한 커뮤니티", communityLede: "스포츠와 피트니스는 우리 모두가 이해하는 것, 어디서나 사람들을 연결하는 공동의 경험입니다", buildWithUs: "함께 만들어 가요", download: "Awnbeat과 함께 밖으로 나가세요", getApp: "Awnbeat 앱 받기", qrLede: "QR 코드를 스캔해 앱을 받거나 App Store에서 다운로드하세요", support: "지원", terms: "이용약관", privacy: "개인정보", instagram: "Instagram"
       },
       ja: {
+        dashboard: "ウェブダッシュボードを開く",
         share: "共有", linkCopied: "リンクをコピーしました", copyPrompt: "このリンクをコピー:", shareText: "Awnbeatで次のアクティビティを見つけよう。",
         heroFirst: "アクティビティとコミュニティを", heroSecond: "もっと簡単に", heroLede: "地元のアクティビティを見つけ、コミュニティとつながり、気軽に体を動かそう", waitlist: "ウェイトリストに参加", howItWorks: "仕組みを見る", comingSoon: "Awnbeatは近日公開", comingSoonLede: "アーリーコミュニティに参加して、アプリ公開の知らせをいち早く受け取りましょう。",
         discoverTitle: "健康に、楽しく", discoverLede: "気軽なゲームから交流イベントまで、外に出たくなる新しい趣味やイベントを見つけよう", exploreExperience: "体験を見てみる",
