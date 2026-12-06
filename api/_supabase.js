@@ -118,49 +118,6 @@ function fetchGuestPreview(id) {
   });
 }
 
-async function upsertGuestRsvp({ eventId, name, phoneE164, notes }) {
-  const payload = {
-    event_id: eventId,
-    name,
-    phone_e164: phoneE164,
-    status: "going",
-    guest_count: 0,
-    notes: notes || null
-  };
-
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/guest_event_rsvps?on_conflict=event_id,phone_e164`,
-    {
-      method: "POST",
-      headers: supabaseHeaders({
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Prefer: "resolution=merge-duplicates,return=representation"
-      }),
-      body: JSON.stringify(payload)
-    }
-  );
-
-  const text = await response.text();
-  let body = null;
-
-  if (text) {
-    try {
-      body = JSON.parse(text);
-    } catch {
-      body = { message: text };
-    }
-  }
-
-  if (!response.ok) {
-    const message = body?.message || body?.hint || `Guest RSVP failed with ${response.status}`;
-    throw new Error(message);
-  }
-
-  return Array.isArray(body) ? body[0] : body;
-}
-
-
 async function fetchHost(userId, groupId) {
   if (isUuid(groupId)) {
     const params = new URLSearchParams({ select: "name,photo_url", id: `eq.${groupId}`, limit: "1" });
@@ -211,6 +168,5 @@ module.exports = {
   fetchHost,
   fetchGuestPreview,
   fetchUpcomingPublicEventsForSitemap,
-  isUuid,
-  upsertGuestRsvp
+  isUuid
 };

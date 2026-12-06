@@ -51,7 +51,6 @@
   }
 
   function showEmail() {
-    if (busy) return;
     showPanel(form, "Sign in with email");
     form.elements.email.focus();
   }
@@ -307,9 +306,10 @@
       if (data.session) await finishSignIn(data.session);
       else {
         if (data.user?.identities?.length === 0) localStorage.removeItem(key);
+        form.elements.email.value = profile.elements.email.value.trim();
         resetProfile();
-        showOptions();
-        message.textContent = "Check your email to confirm your account, then return to Awnbeat.";
+        showEmail();
+        message.textContent = "Check your email to confirm your account. If you already confirmed it, sign in here.";
       }
     });
   });
