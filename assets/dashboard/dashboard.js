@@ -329,7 +329,7 @@
       if (token !== panelRequest) return;
       if (!event) {
         status.textContent = user ? "This invitation is unavailable to your account." : "Sign in to check this invitation.";
-        if (!user) panel.append(button("Sign in",() => authorize(() => openInvite(id))));
+        if (!user) showInviteAuthButtons(panel,id);
         return;
       }
       const roster = event.event_type === "game" && event.is_match_setup_enabled;
@@ -365,7 +365,10 @@
       if (["waitlist","waitlisted"].includes(rsvp?.status)) { panel.append(element("p","You’re on the waitlist.")); return; }
       if (event.completed_at || start <= today()) { panel.append(element("p","Registration has closed.")); return; }
       if (!["standard","game","class"].includes(event.event_type)) { panel.append(element("p","Use the competition event page for registration details.")); return; }
-      if (!user) { panel.append(button("Sign in to join",() => authorize(() => openInvite(id)))); return; }
+      if (!user || user.user_metadata?.web_profile_setup) {
+        showInviteAuthButtons(panel,id);
+        return;
+      }
       const approval = roster && event.match_requires_host_approval && player?.approval_status !== "approved";
       if (approval && rsvp?.status === "interested") { panel.append(element("p","Your request is with the host.")); return; }
       let team;
@@ -407,6 +410,16 @@
         panel.append(button("Try again",() => openInvite(id),"text-btn"));
       }
     }
+  }
+  function showInviteAuthButtons(panel,id) {
+    function authenticate(mode) {
+      if (user && !user.user_metadata?.web_profile_setup) { openInvite(id); return; }
+      pendingAction = () => openInvite(id);
+      document.dispatchEvent(new CustomEvent("awn-invite-auth",{detail:mode}));
+    }
+    if (user) panel.append(button("Finish profile to join",() => authenticate()));
+    else panel.append(button("Create account to join",() => authenticate("signup")),
+      button("Sign in to join",() => authenticate("signin"),"btn outline"));
   }
   let connectInstance;
   function closeConnect() {
@@ -536,11 +549,16 @@
       openInvite(id,payment === "success");
     } else if (["host","post","payouts"].includes(params.get("action"))) navigate(params.get("action"));
   }
+  let authReady = false, routeAfterAuth = false;
   $("#auth-dialog").addEventListener("close",() => {
-    if ($("#auth-dialog").open) return;
+    if ($("#auth-dialog").open || (!authReady && !pendingAction)) return;
     const resume = pendingAction;
     pendingAction = null;
-    if (user && !user.user_metadata?.web_profile_setup) resume?.();
+    if (routeAfterAuth) {
+      routeAfterAuth = false;
+      if (user || new URLSearchParams(location.search).has("join")) route();
+      else setRoute();
+    } else if (user && !user.user_metadata?.web_profile_setup) resume?.();
     else if (!sheet.open) setRoute();
   });
   document.addEventListener("awn-account",({detail}) => {
@@ -570,7 +588,9 @@
 
   });
   document.addEventListener("awn-auth-ready",() => {
-    if (!sheet.open && !pendingAction) route();
+    authReady = true;
+    if ($("#auth-dialog").open) routeAfterAuth = true;
+    else if (!sheet.open && !pendingAction) route();
   },{once:true});
   renderSchedule();
 })();

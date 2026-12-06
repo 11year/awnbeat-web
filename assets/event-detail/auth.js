@@ -9,10 +9,9 @@
   const account = dialog.querySelector("#auth-account");
   const title = dialog.querySelector("h2");
   const message = dialog.querySelector("#auth-message");
-  const submit = form.querySelector("[type=submit]");
+  const credentials = profile.querySelector("#signup-credentials");
   const proceed = dialog.querySelector("#continue-join");
   const returnKey = "awn-event-auth-return";
-  const redirectTo = location.origin + "/auth/callback/";
   let client;
   let auth;
   let photoData = "";
@@ -20,7 +19,6 @@
   let profileOwner = null;
   let session;
   let joining = false;
-  let signingUp = false;
   let busy = false;
 
   function showPanel(panel, heading) {
@@ -30,7 +28,8 @@
     profile.hidden = panel !== profile;
     title.textContent = heading;
     message.textContent = "";
-    if (panel !== profile) form.elements.password.value = "";
+    if (panel !== form) form.elements.password.value = "";
+    if (panel !== profile) profile.elements.password.value = "";
   }
 
   function showOptions() {
@@ -51,13 +50,9 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  function showEmail(create) {
+  function showEmail() {
     if (busy) return;
-    signingUp = create;
-    showPanel(form, create ? "Sign up" : "Sign in with email");
-    form.elements.password.autocomplete = create ? "new-password" : "current-password";
-    form.elements.password.minLength = create ? 8 : 1;
-    submit.textContent = create ? "Continue" : "Sign in";
+    showPanel(form, "Sign in with email");
     form.elements.email.focus();
   }
 
@@ -87,9 +82,10 @@
       profile.elements.displayName.value = metadata.name || "";
       setPhoto(localStorage.getItem(photoKey(metadata.web_profile_setup)));
     }
-    showPanel(profile, "Your profile");
+    credentials.hidden = credentials.disabled = !!user;
+    showPanel(profile, user ? "Your profile" : "Create account");
     profile.querySelector("[type=submit]").textContent = user ? "Save profile" : "Create account";
-    dialog.querySelector("#profile-back").textContent = user ? "Sign out" : "Back to email";
+    dialog.querySelector("#profile-back").textContent = user ? "Sign out" : "Sign in with email";
     profile.elements.displayName.focus();
   }
 
@@ -130,8 +126,14 @@
     else if (dialog.open) dialog.close();
   }
 
-  function rememberEvent() {
-    localStorage.setItem(returnKey, JSON.stringify({ path: location.pathname, dashboardSearch: location.pathname.startsWith("/dashboard") ? location.search : "", join: joining }));
+  function callbackUrl() {
+    const dashboardSearch = location.pathname.startsWith("/dashboard") ? location.search : "";
+    const target = { path: location.pathname, dashboardSearch, join: joining };
+    localStorage.setItem(returnKey, JSON.stringify(target));
+    const url = new URL("/auth/callback/", location.origin);
+    url.searchParams.set("next", target.path + dashboardSearch);
+    if (joining) url.searchParams.set("join", "1");
+    return url.href;
   }
 
   // Track the actual Supabase session, including refresh and cross-tab sign-out.
@@ -197,6 +199,12 @@
   }
 
   header.addEventListener("click", () => openPrompt(false));
+  document.addEventListener("awn-invite-auth", event => {
+    openPrompt(false);
+    if (session) return;
+    if (event.detail === "signup") showProfile(null);
+    else showEmail();
+  });
   join?.addEventListener("click", () => {
     if (session && !session.user.user_metadata?.web_profile_setup) proceed.click();
     else openPrompt(true);
@@ -205,11 +213,8 @@
   dialog.addEventListener("close", () => {
     if (!dialog.open) { form.reset(); resetProfile(); }
   });
-  dialog.querySelector("#email-option").addEventListener("click", () => showEmail(false));
-  dialog.querySelector("#sign-up-link").addEventListener("click", event => {
-    event.preventDefault();
-    showEmail(true);
-  });
+  dialog.querySelector("#email-option").addEventListener("click", showEmail);
+  dialog.querySelector("#sign-up-link").addEventListener("click", () => showProfile(null));
   dialog.querySelector("#auth-back").addEventListener("click", () => {
     showOptions();
     dialog.querySelector("#email-option").focus();
@@ -217,9 +222,8 @@
 
   options.querySelectorAll("[data-provider]").forEach(button => {
     button.addEventListener("click", () => request(async () => {
-      rememberEvent();
       const { error } = await auth.signInWithOAuth({
-        provider: button.dataset.provider, options: { redirectTo }
+        provider: button.dataset.provider, options: { redirectTo: callbackUrl() }
       });
       if (error) throw error;
     }));
@@ -227,10 +231,6 @@
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (signingUp) {
-      showProfile(null);
-      return;
-    }
     request(async () => {
       const { data, error } = await auth.signInWithPassword({
         email: form.elements.email.value.trim(), password: form.elements.password.value
@@ -297,14 +297,13 @@
       }
       const setupId = crypto.randomUUID();
       const key = photoKey(setupId);
-      rememberEvent();
       if (photoData) localStorage.setItem(key, photoData);
       const { data, error } = await auth.signUp({
-        email: form.elements.email.value.trim(), password: form.elements.password.value,
-        options: { emailRedirectTo: redirectTo, data: { name, web_profile_setup: setupId, web_profile_has_photo: !!photoData } }
+        email: profile.elements.email.value.trim(), password: profile.elements.password.value,
+        options: { emailRedirectTo: callbackUrl(), data: { name, web_profile_setup: setupId, web_profile_has_photo: !!photoData } }
       });
       if (error) { localStorage.removeItem(key); throw error; }
-      form.reset();
+      profile.elements.password.value = "";
       if (data.session) await finishSignIn(data.session);
       else {
         if (data.user?.identities?.length === 0) localStorage.removeItem(key);
@@ -324,7 +323,7 @@
     });
   }
   dialog.querySelector("#profile-back").addEventListener("click", () => {
-    if (session) signOut(); else showEmail(true);
+    if (session) signOut(); else showEmail();
   });
   dialog.querySelector("#sign-out").addEventListener("click", signOut);
 
@@ -341,9 +340,9 @@
       const result = JSON.parse(returned);
       openPrompt(result.join && !!join);
       await request(async () => {
-        if (!result.code || result.error) throw new Error("Sign-in was interrupted. Choose a sign-in option to try again.");
+        if (!result.code || result.error) throw new Error("This sign-in link could not be used. Sign in to continue, or use your latest confirmation email.");
         const { data, error } = await auth.exchangeCodeForSession(result.code);
-        if (error) throw error;
+        if (error) throw new Error("Sign in to continue. If you confirmed your email in another browser, use your email and password here.");
         await finishSignIn(data.session);
       });
     }

@@ -164,6 +164,7 @@ dialog input { width: 100%; font: inherit; padding: 8px; }
 .apple-option, .auth-primary { color: Canvas; background: CanvasText; }
 .auth-link { justify-self: center; display: inline-grid; place-items: center; min-height: 44px; font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
 #auth-email label, #auth-profile label { display: grid; gap: 5px; text-align: left; font-weight: 600; }
+#signup-credentials:not([hidden]) { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 #auth-email input, #auth-profile input { width: 100%; min-height: 44px; border: 1px solid #8889; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 1rem; }
 #auth-message:not(:empty) { margin-top: 12px; font-size: .875rem; }
 .auth-dialog button:disabled { opacity: .55; }
