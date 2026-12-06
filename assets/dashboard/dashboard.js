@@ -402,7 +402,8 @@
           if (identity !== owner) return;
           if (answer.status === "going") { selectTab("schedule"); confirm("You’re going",event.title + " is on your schedule."); }
           else if (answer.status === "interested") confirm("Request sent","The host will review your request.");
-          else confirm("You’re on the waitlist","Your place on the waitlist has been saved.");
+          else if (answer.status === "waitlist") confirm("You’re on the waitlist","Your place on the waitlist has been saved.");
+          else throw new Error("We couldn’t confirm your registration. Reopen the invitation to check your status.");
         })));
     } catch (error) {
       if (token === panelRequest) {
