@@ -5,7 +5,6 @@
   const options = dialog.querySelector("#auth-options");
   const form = dialog.querySelector("#auth-email");
   const profile = dialog.querySelector("#auth-profile");
-  const preview = profile.querySelector(".profile-photo-preview");
   const account = dialog.querySelector("#auth-account");
   const title = dialog.querySelector("h2");
   const message = dialog.querySelector("#auth-message");
@@ -14,8 +13,6 @@
   const returnKey = "awn-event-auth-return";
   let client;
   let auth;
-  let photoData = "";
-  let photoLoading = false;
   let profileOwner = null;
   let session;
   let joining = false;
@@ -55,22 +52,9 @@
     form.elements.email.focus();
   }
 
-  function photoKey(setupId) {
-    return "awn-profile-photo:" + new URL(dialog.dataset.url).host + ":" + setupId;
-  }
-
-  function setPhoto(data) {
-    photoData = data || "";
-    preview.hidden = !photoData;
-    if (photoData) preview.querySelector("img").src = photoData;
-    else preview.querySelector("img").removeAttribute("src");
-  }
-
   function resetProfile() {
     profile.reset();
     profileOwner = null;
-    photoLoading = false;
-    setPhoto("");
   }
 
   function showProfile(user) {
@@ -79,7 +63,6 @@
       resetProfile();
       profileOwner = user.id;
       profile.elements.displayName.value = metadata.name || "";
-      setPhoto(localStorage.getItem(photoKey(metadata.web_profile_setup)));
     }
     credentials.hidden = credentials.disabled = !!user;
     showPanel(profile, user ? "Your profile" : "Create account");
@@ -88,23 +71,18 @@
     profile.elements.displayName.focus();
   }
 
-  // Browser and iOS avatars use the same account-owned JPEG path.
-  async function saveProfile(user, name, photo) {
+  async function saveProfile(user, name) {
     const row = { id: user.id, name };
-    if (photo) {
-      const bucket = client.storage.from("profiles");
-      const path = "users/" + user.id + "/profile/photo.jpg";
-      const jpeg = await (await fetch(photo)).blob();
-      const { error } = await bucket.upload(path, jpeg, { contentType: "image/jpeg", upsert: true, cacheControl: "0" });
-      if (error) throw error;
-      row.photo_url = bucket.getPublicUrl(path).data.publicUrl + "?v=" + crypto.randomUUID();
-    }
+    const { web_profile_setup: setupId, web_profile_has_photo: hadPhoto } = user.user_metadata;
     const { error } = await client.from("users").upsert(row, { onConflict: "id" }).select("id").single();
     if (error) throw error;
     if (session?.user.id !== user.id) throw new Error("Sign in again to finish saving your profile.");
     const { error: authError } = await auth.updateUser({ data: { name, web_profile_setup: null, web_profile_has_photo: null } });
     if (authError) throw authError;
-    localStorage.removeItem(photoKey(user.user_metadata.web_profile_setup));
+    if (hadPhoto) {
+      const host = new URL(dialog.dataset.url).host;
+      localStorage.removeItem("awn-profile-photo:" + host + ":" + setupId);
+    }
   }
 
   async function finishSignIn(next) {
@@ -113,13 +91,7 @@
     if (metadata?.web_profile_setup) {
       showProfile(next.user);
       if (!dialog.open) dialog.showModal();
-      // On another device the name travels with the confirmed account, but
-      // a selected photo stays in the originating browser until upload.
-      if (metadata.web_profile_has_photo && !photoData) {
-        message.textContent = "Choose your picture again or save your profile without one.";
-        return;
-      }
-      await saveProfile(next.user, profile.elements.displayName.value, photoData);
+      await saveProfile(next.user, profile.elements.displayName.value);
     }
     if (joining) showAccount();
     else if (dialog.open) dialog.close();
@@ -239,43 +211,6 @@
     });
   });
 
-  profile.elements.photo.addEventListener("change", async () => {
-    const input = profile.elements.photo;
-    const file = input.files[0];
-    setPhoto("");
-    message.textContent = "";
-    if (!file) { photoLoading = false; return; }
-    const url = URL.createObjectURL(file);
-    photoLoading = true;
-    try {
-      if (file.size > 10 * 1024 * 1024) throw new Error("Choose a picture under 10 MB.");
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      if (file !== input.files[0]) return;
-      const scale = Math.min(1, 768 / Math.max(image.width, image.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      setPhoto(canvas.toDataURL("image/jpeg", 0.85));
-    } catch (error) {
-      if (file === input.files[0]) {
-        message.textContent = error.name === "EncodingError" ? "Choose a photo your browser can open, such as JPEG or PNG." : error.message;
-        input.value = "";
-      }
-    } finally {
-      if (!input.files.length || file === input.files[0]) photoLoading = false;
-      URL.revokeObjectURL(url);
-    }
-  });
-  dialog.querySelector("#remove-photo").addEventListener("click", () => {
-    profile.elements.photo.value = "";
-    setPhoto("");
-  });
   profile.addEventListener("submit", event => {
     event.preventDefault();
     const name = profile.elements.displayName.value.trim().replace(/[<>]/g, "").trim();
@@ -284,28 +219,24 @@
       profile.elements.displayName.focus();
       return;
     }
-    if (photoLoading) { message.textContent = "Your picture is still loading."; return; }
     request(async () => {
       if (session) {
         if (!session.user.user_metadata?.web_profile_setup || profileOwner !== session.user.id) {
           throw new Error("Reopen your account to continue.");
         }
-        await saveProfile(session.user, name, photoData);
+        await saveProfile(session.user, name);
         if (joining) showAccount(); else dialog.close();
         return;
       }
       const setupId = crypto.randomUUID();
-      const key = photoKey(setupId);
-      if (photoData) localStorage.setItem(key, photoData);
       const { data, error } = await auth.signUp({
         email: profile.elements.email.value.trim(), password: profile.elements.password.value,
-        options: { emailRedirectTo: callbackUrl(), data: { name, web_profile_setup: setupId, web_profile_has_photo: !!photoData } }
+        options: { emailRedirectTo: callbackUrl(), data: { name, web_profile_setup: setupId } }
       });
-      if (error) { localStorage.removeItem(key); throw error; }
+      if (error) throw error;
       profile.elements.password.value = "";
       if (data.session) await finishSignIn(data.session);
       else {
-        if (data.user?.identities?.length === 0) localStorage.removeItem(key);
         form.elements.email.value = profile.elements.email.value.trim();
         resetProfile();
         showEmail();

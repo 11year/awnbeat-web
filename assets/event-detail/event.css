@@ -4,6 +4,12 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Google Sans";
+  src: url("/assets/event-detail/auth/google-sans-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
 html { color-scheme: light dark; }
 body {
@@ -161,14 +167,31 @@ dialog input { width: 100%; font: inherit; padding: 8px; }
   font-size: .9375rem; font-weight: 600;
 }
 .auth-option { border: 1px solid color-mix(in srgb, CanvasText 34%, transparent); }
-.apple-option, .auth-primary { color: Canvas; background: CanvasText; }
+.auth-primary { color: Canvas; background: CanvasText; }
+.auth-provider { position: relative; padding-inline: 44px; }
+.apple-option {
+  border: 0;
+  overflow: hidden;
+  color: #fff;
+  background: #000;
+  font: 500 19px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.apple-option picture { position: absolute; inset-inline-start: 0; }
+.apple-option img { display: block; }
+.google-option {
+  border-color: #747775;
+  color: #1f1f1f;
+  background: #fff;
+  font: 500 14px/20px "Google Sans", Arial, sans-serif;
+}
+.google-option img { position: absolute; inset-inline-start: 12px; object-fit: contain; }
+@media (prefers-color-scheme: dark) {
+  .apple-option { color: #000; background: #fff; }
+  .google-option { border-color: #8e918f; color: #e3e3e3; background: #131314; }
+}
 .auth-link { justify-self: center; display: inline-grid; place-items: center; min-height: 44px; font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
 #auth-email label, #auth-profile label { display: grid; gap: 5px; text-align: left; font-weight: 600; }
 #signup-credentials:not([hidden]) { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 #auth-email input, #auth-profile input { width: 100%; min-height: 44px; border: 1px solid #8889; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 1rem; }
 #auth-message:not(:empty) { margin-top: 12px; font-size: .875rem; }
 .auth-dialog button:disabled { opacity: .55; }
-.profile-photo-preview { display: flex; align-items: center; gap: 12px; }
-.profile-photo-preview img { object-fit: cover; border-radius: 50%; }
-#auth-profile input[type=file] { min-width: 0; font-size: .875rem; }
-#auth-profile small { font-weight: 400; }
