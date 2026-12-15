@@ -1,0 +1,464 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const vm = require("node:vm");
+const samples = require("./samples");
+const { groupPage } = require("../lib/competitions");
+
+test("preview uses the real public detail layouts without account scripts", async () => {
+  for (const [n, tab] of [
+    [0, "Join on web"],
+    [2, "Standings"],
+    [3, "Members"],
+    [4, "Bracket"],
+  ]) {
+    let html;
+    await samples("sample-DFW-" + n, {
+      setHeader() {},
+      end(s) {
+        html = s;
+      },
+    });
+    assert.ok(html.includes(tab));
+    assert.ok(html.includes("participate.js"));
+    assert.ok(!html.includes("/auth.js"));
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1]);
+    assert.equal(ids.length, new Set(ids).size);
+    for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id));
+  }
+});
+test("untrusted community text is escaped and non-web links are discarded", () => {
+  const html = groupPage(
+    {
+      name: "<script>",
+      description: "<img src=x>",
+      id: "group",
+      links: ["javascript:alert(0)", "https://example.org/"],
+    },
+    [],
+    [],
+  );
+  assert.doesNotMatch(html, /<script>|<img src=x>|javascript:/);
+  assert.match(html, /https:\/\/example.org/);
+});
+test("auth callback only restores known routes and never passes the code in the URL", () => {
+  const code = readFileSync(require.resolve("../assets/event-detail/auth-return.js"), "utf8");
+  for (const next of [
+    "/",
+    "/dashboard/?action=host",
+    "/web/tournaments/1",
+    "/?profile=7e09b51c-7823-4804-a5ea-0fc361bb4e8b",
+    "//other.invalid",
+    "/redirect?next=bad",
+  ]) {
+    let dest;
+    vm.runInNewContext(code, {
+      URLSearchParams,
+      history: { replaceState() {} },
+      location: {
+        hash: "",
+        search: "?code=test&next=" + encodeURIComponent(next),
+        replace(s) {
+          dest = s;
+        },
+      },
+      sessionStorage: { setItem() {} },
+      localStorage: { getItem() {}, removeItem() {} },
+    });
+    assert.equal(dest, next.includes("bad") || next.startsWith("//") ? "/dashboard/" : next);
+  }
+});
+test("mixed results keep every source and survive one unavailable table", async () => {
+  const { load } = await import("../assets/home/catalog.js");
+  const rows = {
+    groups: [
+      { id: "league", type: "league", name: "Soccer" },
+      { id: "group", name: "Cycling" },
+    ],
+    events: [
+      { id: "event", title: "Saturday Basketball" },
+      { id: "cup", title: "Pickleball", event_type: "tournament" },
+    ],
+    play_locations: [{ id: "park", name: "Park", areas: [{ type: "tennis" }] }],
+    leagues: [],
+  };
+  const client = {
+    from(table) {
+      return new Proxy(
+        {},
+        {
+          get: (_, key) =>
+            function (...args) {
+              if (key === "range")
+                return rows[table] ? { data: rows[table].slice(args[0], args[1] + 1) } : { error: true };
+              return this;
+            },
+        },
+      );
+    },
+  };
+  const { items, errors } = await load(client, "DFW");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    items.map((i) => i.kind),
+    ["Events", "Locations", "Leagues", "Groups", "Tournaments"],
+  );
+  assert.deepEqual(items[1].activities, ["Tennis"]);
+  assert.equal(items[4].href, "/web/tournaments/cup");
+  delete rows.play_locations;
+  const partial = await load(client, "Austin");
+  assert.deepEqual(partial.errors, ["locations"]);
+  assert.equal(partial.items.length, 4);
+});
+test("Explore activities takes the chosen city straight to discovery", () => {
+  const html = readFileSync(require.resolve("../index.html"), "utf8");
+  const form = html.match(/<form id="find"[^>]*>[^]*?<\/form>/)[0];
+  assert.match(form, /name="explore" value="1"/);
+  assert.match(form, /<select name="city"/);
+  assert.match(form, /Explore activities/);
+  assert.doesNotMatch(form, /name="auth"/);
+  for (const [, key, name] of html.matchAll(/aria-controls="(tour-\w+)" data-tour="(\w+)"/g)) {
+    assert.ok(html.includes('id="' + key + '"'));
+    assert.ok(html.includes('id="screens-' + name + '"'));
+  }
+});
+test("guest cards prompt for sign-in without changing member links or mixing examples into the catalog", async () => {
+  const { guestListings } = await import("../assets/home/preview.js");
+  const { previewCard } = await import("../assets/home/cards.js");
+  const { normalize } = await import("../assets/home/catalog.js");
+  const venue = normalize({ id: "park", name: "Park" }, "Locations");
+  const event = normalize({ id: "game", title: "Pickup basketball" }, "Events");
+  const live = guestListings([event, venue], "Austin");
+  assert.deepEqual(live.examples, []);
+  assert.deepEqual(live.items.map((item) => item.id), ["game", "park"]);
+  const quiet = guestListings([venue], "Austin");
+  assert.deepEqual(quiet.items, [venue]);
+  assert.ok(quiet.examples.length && quiet.examples.every((item) => item.city === "Austin"));
+  for (const item of [...live.items, ...quiet.examples]) {
+    const card = previewCard(item);
+    assert.match(card, /<button class="preview-open"/);
+    assert.doesNotMatch(card, /href=/);
+  }
+  assert.match(previewCard(event), /href="\/web\/events\/game"/);
+});
+test("profile dashboard includes the log, but the landing page does not", () => {
+  const dashboard = require("../api/dashboard");
+  dashboard(
+    {},
+    {
+      setHeader() {},
+      end(html) {
+        assert.match(html, /id="tab-log"/);
+        assert.match(html, /name="city"/);
+        assert.match(html, /name="cover"/);
+        assert.match(html, /name="picture"/);
+      },
+    },
+  );
+  assert.doesNotMatch(readFileSync(require.resolve("../index.html"), "utf8"), /Activity log|camera capture/i);
+});
+
+test("only app-owned protected references request temporary URLs", async () => {
+  const { mediaUrl } = await import("../assets/home/media.js");
+  const calls = [];
+  const client = {
+    supabaseUrl: "https://demo.example",
+    storage: {
+      from(bucket) {
+        return {
+          async createSignedUrl(path) {
+            calls.push([bucket, path]);
+            return { data: { signedUrl: "temporary" } };
+          },
+        };
+      },
+    },
+  };
+  const external = "https://other.example/storage/v1/object/public/posts/example.jpg";
+  assert.equal(await mediaUrl(client, external), external);
+  assert.equal(
+    await mediaUrl(client, "https://demo.example/storage/v1/object/authenticated/posts/users/a/test.jpg"),
+    "temporary",
+  );
+  assert.deepEqual(calls, [["posts", "users/a/test.jpg"]]);
+});
+
+test("activity options and home sections follow the redesign, with locations in the feed", async () => {
+  const { sports } = await import("../assets/home/catalog.js");
+  const { samples } = await import("../assets/home/preview.js");
+  const { sections, matches } = await import("../assets/home/feed.js");
+  assert.deepEqual(sports.slice(0, 8), [
+    "Basketball",
+    "Volleyball",
+    "Tennis",
+    "Pickleball",
+    "Paddle Ball",
+    "Running",
+    "Walking",
+    "Hiking",
+  ]);
+  assert.equal(sports.length, 20);
+  const items = samples("DFW");
+  const rows = sections(items);
+  assert.deepEqual(
+    rows.map(([name]) => name),
+    [
+      "This Week",
+      "Drop-In",
+      "Social & Community Events",
+      "Leagues",
+      "Communities",
+      "Tournaments",
+      "Classes",
+      "Outdoor Adventures",
+      "Indoor",
+      "Outdoor",
+    ],
+  );
+  assert.ok(items.every((item) => rows.some(([, entries]) => entries.includes(item))));
+  assert.equal(items.filter((i) => matches(i, "Running", "warren park")).length, 3);
+  assert.equal(items.filter((i) => matches(i, "Soccer", "coed")).length, 1);
+});
+test("week rules exclude full and expired events and deduplicate saved schedule entries", async () => {
+  const { sections, weekSchedule } = await import("../assets/home/feed.js");
+  const now = new Date("2026-12-01T10:00:00Z");
+  const base = {
+    kind: "Events",
+    title: "Drop-in game",
+    activities: ["Tennis"],
+    start_time: "2026-12-02T10:00:00Z",
+  };
+  const items = [
+    { ...base, id: "1" },
+    { ...base, id: "2", capacity: 2, attendee_count: 2 },
+    { ...base, id: "3", start_time: "2026-12-08T10:00:00Z" },
+    { ...base, id: "4", start_time: "2026-11-29T00:00:00Z" },
+  ];
+  const rows = Object.fromEntries(sections(items, now));
+  assert.deepEqual(rows["This Week"], items.slice(0, 1));
+  assert.equal(rows["Drop-In"].length, 3);
+  assert.deepEqual(weekSchedule(items, new Set(["1", "3", "4"]), [items[0]], now), items.slice(0, 1));
+});
+test("shared preview surfaces distinguish native and external listings and escape display fields", async () => {
+  const { previewCard } = await import("../assets/home/cards.js");
+  const { normalize } = await import("../assets/home/catalog.js");
+  const row = normalize(
+    {
+      id: "a",
+      title: "<script>",
+      image_url: "javascript:bad",
+      event_categories: [{ categories: { name: "Tennis" } }],
+      creator: { name: "<b>Host</b>" },
+    },
+    "Events",
+  );
+  const html = previewCard(row);
+  assert.match(html, /glass-ring/);
+  assert.match(html, /Tennis/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>|javascript:|<b>Host/);
+  assert.doesNotMatch(previewCard({ ...row, listing_source: "external" }), /glass-ring/);
+  const venue = previewCard(
+    normalize(
+      {
+        name: "Courts",
+        opening_time: "8 AM",
+        closing_time: "5 PM",
+        city: "Dallas",
+        display_photo: { url: "https:\/\/invalid.test", rights: "unverified" },
+      },
+      "Locations",
+    ),
+  );
+  assert.match(venue, /8 AM – 5 PM/);
+  assert.doesNotMatch(venue, /glass-ring|invalid.test/);
+  assert.match(groupPage({ id: "g", name: "Team", links: [] }, [], [row]), /preview-event/);
+});
+
+test("location previews use only matching venues with valid coordinates", async () => {
+  const { mappedVenues, nearby } = await import("../assets/home/location-map.js");
+  const { samples } = await import("../assets/home/preview.js");
+  const { metros } = await import("../assets/home/catalog.js");
+  const { matches } = await import("../assets/home/feed.js");
+  for (const metro of Object.keys(metros)) {
+    const items = samples(metro);
+    const mapped = mappedVenues(items);
+    assert.equal(mapped.length, items.filter((i) => i.kind === "Locations").length);
+    assert.ok(mapped.some((i) => i.is_indoor));
+    assert.ok(mapped.some((i) => !i.is_indoor));
+    const filtered = mappedVenues(items.filter((i) => matches(i, "Basketball", "")));
+    assert.deepEqual(
+      filtered.map((i) => i.kind),
+      ["Locations"],
+    );
+  }
+  const venues = Array.from({ length: 9 }, (_, i) => ({
+    kind: "Locations",
+    latitude: 32 + i / 100,
+    longitude: -96,
+  }));
+  assert.deepEqual(
+    mappedVenues([
+      ...venues,
+      { kind: "Events", latitude: 32, longitude: -96 },
+      { kind: "Locations", latitude: null, longitude: -96 },
+      { kind: "Locations", latitude: 0, longitude: 0 },
+    ]),
+    venues,
+  );
+  const preview = nearby(venues);
+  assert.equal(preview.length, 6);
+  assert.equal(preview[0], venues[4]);
+  assert.equal(venues.length, 9);
+});
+
+test("the homepage keeps account links and a compact copyright footer", () => {
+  const home = readFileSync(require.resolve("../index.html"), "utf8");
+  const brands = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  const header = home.match(/<header[^>]*>[^]*?<\/header>/)[0];
+  assert.doesNotMatch(header, /How it works|For Brands|href="#guide"|href="\/brands\/"/);
+  assert.match(header, />Log in<\/a>/);
+  assert.match(header, />Sign up<\/a>/);
+  const footer = home.match(/<footer[^>]*>[^]*?<\/footer>/)[0];
+  assert.match(footer, /© 2026 Awnbeat, Inc\./);
+  assert.deepEqual([...footer.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
+    "/", "/support/", "/terms/", "/privacy/",
+  ]);
+  assert.match(home, /<option value="DFW">Dallas-Fort Worth<\/option>/);
+  assert.match(brands, /Awnbeat <b>Network<\/b>/);
+  assert.match(brands, /href="mailto:info@awnbeat.com/);
+  assert.match(brands, /id="examples"/);
+});
+
+test("the homepage sports strip contains only sports stickers without controls", () => {
+  const home = readFileSync(require.resolve("../index.html"), "utf8");
+  const strip = home.match(/<div class="sports-strip"[^>]*>[^]*?<\/div>/)[0];
+  assert.doesNotMatch(strip, /<button|data-moment/);
+  assert.equal(strip.replace(/<[^>]*>/g, "").trim(), "");
+  assert.deepEqual([...strip.matchAll(/alt="([^"]+)"/g)].map((m) => m[1]), [
+    "Basketball", "Tennis", "Volleyball", "Pickleball", "Soccer", "Baseball", "Flag football", "Hockey",
+  ]);
+});
+
+test("benefit links add goals without clearing existing choices and prepare a call request", () => {
+  const html = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  const script = readFileSync(require.resolve("../brands/examples.js"), "utf8");
+  const panels = {};
+  const goals = Array.from(html.matchAll(/<input\s+type="checkbox"\s+name="goals"([^>]*)>/g), ([, input]) => ({
+    id: input.match(/id="([^"]+)"/)?.[1],
+    value: input.match(/value="([^"]+)"/)[1],
+    checked: false,
+    setCustomValidity(message) {
+      this.error = message;
+    },
+  }));
+  assert.equal(goals.length, 6);
+  const buttons = Array.from(html.matchAll(/aria-controls="(\w+)">\s*([^<]+)<\/button>/g), ([, id, label]) => {
+    assert.ok(html.includes('id="' + id + '"'));
+    assert.ok(goals.some((goal) => goal.id === "goal-" + id));
+    const link = new EventTarget();
+    panels[id] = { id, querySelector: () => link };
+    return Object.assign(new EventTarget(), {
+      textContent: label,
+      getAttribute: () => id,
+      setAttribute() {},
+    });
+  });
+  assert.deepEqual(
+    buttons.map((button) => button.textContent.trim()),
+    ["Focused reach", "Real experience", "Hot topic"],
+  );
+  const controls = { querySelectorAll: () => buttons };
+  const brief = Object.assign(new EventTarget(), {
+    elements: {
+      brand: { value: " Run & Fit " },
+      fullName: { value: " Alex Park " },
+      email: { value: "alex+team@example.com" },
+      budget: { value: "Under $500" },
+      goals,
+    },
+  });
+  const location = {};
+  vm.runInNewContext(script, {
+    location,
+    document: {
+      querySelector: (selector) => ({ "#brief": brief, ".switcher": controls })[selector],
+      getElementById: (id) => panels[id] || goals.find((goal) => goal.id === id),
+    },
+  });
+  assert.match(goals[0].error, /Choose at least one/);
+  for (const button of buttons) {
+    button.dispatchEvent(new Event("click"));
+    const active = panels[button.getAttribute("aria-controls")];
+    assert.deepEqual(
+      Object.values(panels).filter((panel) => !panel.hidden),
+      [active],
+    );
+    active.querySelector("a").dispatchEvent(new Event("click"));
+    assert.ok(goals.find((goal) => goal.id === "goal-" + active.id).checked);
+    assert.equal(goals[0].error, "");
+  }
+  assert.equal(location.href, undefined);
+  assert.equal(brief.dispatchEvent(new Event("submit", { cancelable: true })), false);
+  const draft = new URL(location.href);
+  assert.equal(draft.protocol + draft.pathname, "mailto:info@awnbeat.com");
+  assert.equal(draft.searchParams.get("subject"), "Awnbeat Network call request");
+  assert.deepEqual([...draft.searchParams.keys()], ["subject", "body"]);
+  const body = draft.searchParams.get("body");
+  assert.match(body, /Run & Fit\..*Alex Park.*alex\+team@example.com.*Under \$500/s);
+  assert.match(body, /Reach a specific audience, Get people to try my product, Build word of mouth/);
+  assert.doesNotMatch(body, /Test a new market/);
+  for (const input of goals) input.checked = false;
+  brief.dispatchEvent(new Event("change"));
+  assert.match(goals[0].error, /Choose at least one/);
+});
+
+test("brand questions use bullets and explain geography and costs", () => {
+  const html = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  const faq = html.split('<section id="questions"')[1].split("</section>")[0];
+  assert.equal(faq.match(/<summary>/g).length, 4);
+  assert.match(faq, /<ul>\s*<li>/);
+  assert.match(faq, /Where will I reach people\?<\/summary>\s*<p>\s*In Texas/);
+  assert.match(faq, /any additional costs\./);
+  assert.doesNotMatch(faq, /checkbox|<output|How will I know|shipping|cities or neighborhoods/);
+});
+
+test("Awnbeat Network focuses on reaching active communities across Texas", () => {
+  const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
+  assert.match(page, /We’re starting in Texas/);
+  assert.match(page, /connects your brand with local groups through grassroots campaigns/i);
+  assert.doesNotMatch(
+    page + planner,
+    /sponsor|same club|one club|first season|Dallas.?(Fort Worth)?|DFW|after the first hello|campaign type/i,
+  );
+});
+
+test("the Brands page uses a single proposal path and static artwork in the media slots", () => {
+  const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  const ids = Array.from(page.matchAll(/\sid="([^"]+)"/g), (match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(ids.includes(id), "Missing section " + id);
+  }
+  const actions = Array.from(page.matchAll(/<a class="cta" href="([^"]+)"/g), (m) => m[1]);
+  assert.ok(actions.length > 0);
+  assert.ok(actions.every((href) => href === "#contact"));
+  for (const field of ["brand", "fullName", "email", "budget"]) {
+    assert.ok(page.includes('name="' + field + '"'));
+  }
+  assert.match(
+    page,
+    /<select name="budget" required>\s*<option [^>]*disabled[^>]*>[^<]+<\/option>\s*<option>Under \$500<\/option>/,
+  );
+  assert.doesNotMatch(page, /name="(market|audience|timing)"/);
+  assert.match(page, /src="\/brands\/post-run.jpg"/);
+  assert.match(page, /class="sticker sneaker"/);
+  for (const [id, sticker] of Object.entries({ reach: "can", recall: "bolt", recommendations: "megaphone" })) {
+    const panel = page.split('id="' + id + '"')[1].split("</article>")[0];
+    assert.ok(panel.includes('class="sticker ' + sticker + '"'));
+    assert.equal(panel.match(/class="decal /g).length, 2);
+  }
+  assert.equal(page.match(/class="media motion" data-slot=/g).length, 2);
+  assert.doesNotMatch(page, /<video|<iframe/);
+});

@@ -1,0 +1,406 @@
+body[data-record] {
+  --page-width: 1120px;
+  --ink: #19201d;
+  --secondary: #57625c;
+  --panel: #fff;
+  background: #f6f8f7;
+  color: var(--ink);
+  color-scheme: light;
+}
+.phone {
+  padding: 0 24px 40px;
+}
+.phone::before {
+  display: none;
+}
+.detail-home {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+.detail-home img {
+  width: 42px;
+  margin-top: -6px;
+}
+.event-header {
+  display: flex;
+  height: 76px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.event-header .account-button {
+  position: static;
+  background: white;
+  border: 1px solid #d9dfda;
+  min-width: 90px;
+}
+.phone .content {
+  padding: 0;
+  gap: 20px;
+  align-content: start;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 5%;
+  align-items: center;
+  background: white;
+  border-radius: 22px;
+  padding: 14px;
+}
+.summary .media,
+.phone > .media {
+  width: 100%;
+  min-width: 0;
+}
+.summary .gallery,
+.summary > .activity,
+.phone > .activity {
+  background: #e1f3e8;
+  border-radius: 14px;
+}
+.summary > .activity {
+  height: 100%;
+  min-height: 220px;
+}
+.summary .media .slide,
+.phone > .media .slide {
+  aspect-ratio: 1.46;
+  height: auto;
+}
+.summary .slide .photo,
+.phone > .media .slide .photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.competition .competition-intro {
+  text-align: left;
+  gap: 10px;
+  padding: 16px 20px 16px 0;
+  min-width: 0;
+}
+.competition-intro > strong {
+  font-size: 0.82rem;
+  color: #28744d;
+}
+.competition .competition-intro h1,
+.phone .intro h1 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  letter-spacing: -0.045em;
+}
+.competition-intro p {
+  font-size: 0.94rem;
+}
+.competition-actions {
+  margin-top: 10px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 0;
+}
+.action[aria-pressed="true"] svg {
+  fill: #f28c67;
+  stroke: #ae4924;
+}
+.phone .join,
+.enroll button[type="submit"] {
+  background: #8de0ad;
+  color: #11241c;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.competition .competition-tabs {
+  background: white;
+  border-radius: 16px 16px 0 0;
+  gap: 0;
+  border: none;
+  border-bottom: 1px solid #dde3df;
+  padding: 0;
+  scrollbar-width: thin;
+}
+.competition .competition-tabs a {
+  flex: 1;
+  min-width: max-content;
+  font-size: 0.94rem;
+  min-height: 54px;
+  padding: 0 22px;
+  background: none;
+  color: var(--secondary);
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.competition .competition-tabs a[aria-current] {
+  color: #207149;
+  border-color: #56c282;
+}
+#competition-board,
+.competition .content,
+.competition-panel {
+  gap: 0;
+}
+.summary,
+.season-picker {
+  margin-bottom: 20px;
+}
+.competition-panel,
+.competition-card {
+  background: white;
+  border-radius: 0 0 16px 16px;
+  box-shadow: none;
+  line-height: 1.65;
+}
+.competition-card {
+  padding: 26px;
+}
+.competition-card h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+}
+.competition-card + .competition-card {
+  border-top: 1px solid #e5e9e6;
+}
+.competition .muted {
+  font-size: 0.9rem;
+}
+.map {
+  height: 320px;
+}
+.event-footer {
+  background: none;
+  border: none;
+  box-shadow: none;
+  margin: 20px auto;
+}
+.footer-logo,
+.footer-brand-name {
+  display: none;
+}
+footer.event-footer nav a {
+  font-size: 0.82rem;
+  color: var(--secondary);
+}
+#member-list {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#member-list a {
+  border: 1px solid #ddd;
+  border-radius: 40px;
+  padding: 10px 16px;
+}
+.enroll {
+  width: min(92%, 480px);
+  max-width: none;
+  line-height: 1.5;
+  padding: 28px;
+}
+.enroll form {
+  margin-top: 16px;
+}
+.enroll :is(input, select) {
+  display: block;
+  border: 1px solid #bbb;
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+  width: 100%;
+  margin-top: 4px;
+}
+.enroll [type="checkbox"] {
+  display: inline;
+  width: auto;
+}
+.enroll button[type="submit"] {
+  min-height: 46px;
+  border-radius: 24px;
+}
+.enroll p {
+  margin-top: 14px;
+}
+.enroll a {
+  text-decoration: underline;
+}
+#notice:not(:empty) {
+  max-width: 90%;
+  width: max-content;
+}
+.phone:not(.competition) .content {
+  padding: 20px;
+  border-radius: 18px;
+  background: white;
+}
+.phone:not(.competition) .schedule,
+.attendance {
+  background: #f3f8f5;
+}
+.phone:not(.competition) .join-bar {
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: min(100%, 420px);
+}
+.phone.active {
+  padding-bottom: 86px;
+}
+@media (min-width: 820px) {
+  .phone:not(.competition) {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    grid-template-rows: auto max-content 1fr;
+    gap: 0 26px;
+    align-content: start;
+    align-items: start;
+  }
+  .phone:not(.competition) .event-header {
+    grid-column: 1/-1;
+  }
+  .phone:not(.competition) > .media {
+    margin: 0;
+  }
+  .phone > .media .slide {
+    aspect-ratio: 1;
+  }
+  .phone:not(.competition) .join-bar {
+    position: sticky;
+    top: 8px;
+    grid-row: 3;
+    grid-column: 1;
+    align-self: start;
+  }
+  .phone:not(.competition) .content {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  .phone:not(.competition) > .media,
+  .phone:not(.competition) > .activity {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+@media (min-width: 960px) {
+  .competition .content {
+    grid-template-columns: 190px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .competition .summary,
+  .competition .season-picker,
+  .competition .event-footer,
+  .competition .content > .competition-card {
+    grid-column: 1/-1;
+  }
+  #competition-board {
+    display: contents;
+  }
+  .competition .competition-tabs {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+    border: none;
+    border-radius: 16px;
+    padding: 8px;
+  }
+  .competition .competition-tabs a {
+    justify-content: start;
+    min-height: 46px;
+    border: 0;
+    border-radius: 10px;
+    padding: 0 14px;
+  }
+  .competition .competition-tabs a:hover {
+    background: #f5f8f6;
+  }
+  .competition .competition-tabs a[aria-current] {
+    background: #dff6e8;
+  }
+  .competition-panel {
+    grid-column: 2;
+    align-self: start;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 819px) {
+  .phone {
+    padding: 0 14px 30px;
+  }
+  .summary {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .summary .media .slide {
+    aspect-ratio: 1.85;
+  }
+  .competition .competition-intro {
+    padding: 12px 6px;
+  }
+  .competition-card {
+    padding: 18px;
+  }
+  .event-header {
+    height: 68px;
+    margin-bottom: 4px;
+  }
+  .phone:not(.competition) .content {
+    margin-top: 16px;
+  }
+  .competition .competition-tabs a {
+    padding: 0 14px;
+    font-size: 0.85rem;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .auth-dialog {
+    color-scheme: dark;
+  }
+}
+
+.phone:not(.competition) .photo {
+  object-position: 65% center;
+}
+.phone:not(.competition) .attendance {
+  cursor: pointer;
+}
+.phone:not(.competition) > .activity {
+  background: #e1f3e8;
+  border-radius: 16px;
+}
+.phone:not(.competition) .price {
+  color: #123d24;
+}
+body[data-record] .phone [hidden] {
+  display: none !important;
+}
+.enroll fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.enroll fieldset label {
+  display: block;
+  margin-bottom: 12px;
+}
+.enroll [hidden] {
+  display: none !important;
+}
+.enroll .guest {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid #ddd;
+}
+@media (min-width: 820px) {
+  .phone:not(.competition) .join-bar {
+    width: 100%;
+    padding: 14px 0;
+    margin: 0;
+    background: #f6f8f7;
+  }
+}

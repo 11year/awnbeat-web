@@ -98,7 +98,7 @@
   }
 
   function callbackUrl() {
-    const dashboardSearch = location.pathname.startsWith("/dashboard") ? location.search : "";
+    const dashboardSearch = location.pathname.startsWith("/dashboard") || /^\?(profile|messages|post)=[\da-f-]{36}$/i.test(location.search) ? location.search : "";
     const target = { path: location.pathname, dashboardSearch, join: joining };
     localStorage.setItem(returnKey, JSON.stringify(target));
     const url = new URL("/auth/callback/", location.origin);
@@ -176,7 +176,7 @@
     if (event.detail === "signup") showProfile(null);
     else showEmail();
   });
-  join?.addEventListener("click", () => {
+  if (!document.querySelector(".competition")) join?.addEventListener("click", () => {
     if (session && !session.user.user_metadata?.web_profile_setup) proceed.click();
     else openPrompt(true);
   });
@@ -277,7 +277,7 @@
         await finishSignIn(data.session);
       });
     }
-    if (document.querySelector("#action-dialog")) {
+    if (document.querySelector("#action-dialog, #discover")) {
       const { data } = await auth.getSession();
       updateSession(data.session);
       document.dispatchEvent(new Event("awn-auth-ready"));

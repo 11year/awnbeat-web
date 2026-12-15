@@ -12,6 +12,7 @@ const paths = {
 const glyph = name => name === "calendar" ? icon(name) :
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 const nav = () => `<nav class="side-nav" aria-label="Dashboard">
+  <a href="/">${glyph("menu")}Discover</a>
   <button data-action="profile" aria-current="page">${glyph("profile")}My profile</button>
   <button data-action="schedule">${glyph("calendar")}Schedule</button>
   <hr>
@@ -54,6 +55,7 @@ module.exports = function handler(req, res) {
     <div class="profile-tabs" role="tablist" aria-label="Profile events">
       <button id="tab-schedule" role="tab" aria-controls="event-list" aria-selected="true">Schedule</button>
       <button id="tab-history" role="tab" aria-controls="event-list" aria-selected="false" tabindex="-1">History</button>
+      <button id="tab-log" role="tab" aria-controls="event-list" aria-selected="false" tabindex="-1">Activity log</button>
     </div>
     <div id="event-list" role="tabpanel" aria-labelledby="tab-schedule" tabindex="0"><div id="agenda-list" aria-live="polite"></div></div>
   </section><p id="page-status" role="status"></p>
@@ -62,13 +64,16 @@ module.exports = function handler(req, res) {
   <dialog class="sheet" id="action-dialog" aria-labelledby="action-title"><div class="sheet-head"><h2 id="action-title"></h2>${close}</div>
   <form id="host-form" hidden><label>Event name<input name="title" maxlength="50" required></label>
   <div class="pair"><label>Starts<input type="datetime-local" name="start" required></label><label>Ends (optional)<input type="datetime-local" name="end"></label></div>
+  <div class="pair"><label>City<input name="city" maxlength="70" required placeholder="Dallas"></label>
+  <label>Activity<select name="category"><option value="">Other</option></select></label></div>
   <label>Location<input name="venue" maxlength="200" required placeholder="Venue or street address"></label>
   <div class="pair"><label>Capacity (optional)<input name="capacity" type="number" min="1" max="1000000" step="1" placeholder="Unlimited"></label>
   <label>Admission<select name="admission"><option value="free">Free</option><option value="paid">Paid</option></select></label></div>
   <label id="price-field" hidden>Ticket price (USD)<input name="price" type="number" min="0.50" step="0.01" max="999999"></label>
   <label>Description (optional)<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+  <label>Cover photo (optional)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
   <p class="hint">Published events are public and can be joined with a link. Times use your local time zone.</p><button class="btn primary">Publish event</button></form>
-  <form id="post-form" hidden><label>Your post<textarea name="body" rows="5" maxlength="1000" required placeholder="What would you like to share?"></textarea></label><p class="hint">This post will appear on your Awnbeat profile.</p><button class="btn primary">Publish post</button></form>
+  <form id="post-form" hidden><label>Your post<textarea name="body" rows="5" maxlength="1000" required placeholder="What would you like to share?"></textarea></label><label>Photo (optional)<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">This post will appear on your Awnbeat profile.</p><button class="btn primary">Publish post</button></form>
   <form id="join-form" hidden><label>Event link<input name="link" required placeholder="https://awnbeat.com/events/…" inputmode="url"></label><button class="btn primary">View event</button></form>
   <div id="event-panel" hidden></div><div id="payout-panel" hidden></div><div id="confirmation" hidden></div>
   <p id="action-status" role="status"></p></dialog>${authDialog()}

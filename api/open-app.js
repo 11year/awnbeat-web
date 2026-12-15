@@ -1,6 +1,6 @@
 // Public fallback deliberately fetches no private entity metadata.
 // Visual style matches the public event page (api/event.js, "Event unavailable" state).
-const { leagueResponse } = require("../lib/competitions");
+const { leagueResponse, groupResponse } = require("../lib/competitions");
 const allowedKinds = new Set(["communities", "groups", "posts", "profile", "chats"]);
 const APP_STORE_URL = "https://apps.apple.com/us/app/awnbeat/id6789319121";
 const { posthogSnippet } = require("./_posthog");
@@ -193,6 +193,13 @@ module.exports = async function handler(req, res) {
   }
   const route = kind === "communities" ? "groups" : kind;
   if (route === "groups" && await leagueResponse(entityId, res, req.query.view === "league", req.query.season)) return;
+  if (route === "groups" && await groupResponse(entityId, res)) return;
+  if (["profile","posts"].includes(route) || (route==="chats" && !req.query.topic && !req.query.team && req.query.kind!=="event")) {
+    const key = {profile:"profile",chats:"messages",posts:"post"}[route];
+    res.setHeader("Location", "/?"+key+"="+entityId);
+    res.statusCode=302;
+    return res.end();
+  }
   const query = new URLSearchParams();
   if (kind === "chats") {
     if (["direct", "group", "event"].includes(req.query.kind)) query.set("kind", req.query.kind);

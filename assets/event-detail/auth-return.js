@@ -15,7 +15,7 @@
       join: params.has("next") ? params.get("join") === "1" : saved?.join === true
     }));
     localStorage.removeItem("awn-event-auth-return");
-    location.replace(dashboard || detail ? next : "/dashboard/");
+    location.replace(/^\/(?:\?(?:profile|messages|post)=[\da-f-]{36})?$/i.test(next) || dashboard || detail ? next : "/dashboard/");
   } catch {
     document.querySelector("#callback-status").textContent = "Return to Awnbeat and sign in again in the browser where you started.";
   }

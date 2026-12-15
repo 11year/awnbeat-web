@@ -8,6 +8,7 @@
   const summaryFields = "id,creator_id,title,start_time,location_name,visibility,event_type,status,completed_at";
   const inviteFields = summaryFields + ",description,capacity,attendee_count,is_free,requires_payment,price_cents,currency,pay_what_you_can,is_match_setup_enabled,match_team_assignment_mode,match_requires_host_approval,match_team_size,match_player_capacity";
   const photoFallback = $("#profile-avatar").innerHTML;
+  let previewCard, normalize;
   let activeTab = "schedule", events = [];
   let client, user, identity, pendingAction, scheduleState = "signed-out";
   let listRequest = 0, panelRequest = 0, writing = false;
@@ -73,6 +74,26 @@
     const historyTab = activeTab === "history";
     const list = $("#agenda-list");
     list.replaceChildren();
+    if (activeTab==="log") {
+      if (!user) list.append(button("Sign in to see your activity",()=>$("#account-button").click(),"text-btn"));
+      else if(scheduleState==="loading") list.append(element("p","Loading activity…","empty"));
+      else if(scheduleState==="error") list.append(button("Retry loading activity",loadEvents,"text-btn"));
+      else if(!events.length) list.append(element("p","Your posts will appear here.","empty"));
+      else for(const post of events) {
+        const entry=element("article",null,"post-entry");
+        const link=element("a",new Date(post.created_at).toLocaleString(),"text-btn");
+        link.href="/posts/"+post.id;
+        entry.append(link,element("p",post.body));
+        for(const src of post.image_urls || []) {
+          if(!/^https:\/\//i.test(src)) continue;
+          const img=element("img");
+          img.src=src;img.alt="";img.loading="lazy";
+          entry.append(img);
+        }
+        list.append(entry);
+      }
+      return;
+    }
     if (scheduleState !== "ready" || !events.length) {
       const empty = element("div", null, "empty");
       if (scheduleState === "loading") empty.append(element("p", "Loading events…"));
@@ -94,23 +115,14 @@
       const hosted = event.creator_id === user.id;
       const group = historyTab && isUpcoming(event) ? "Upcoming hosted events" : format(date, {month:"long", year:"numeric"});
       if (group !== lastGroup) {
-        list.append(element("h2", group, "event-group"));
+        list.append(element("h2", group, "event-group"),element("div",null,"preview-grid"));
         lastGroup = group;
       }
-      const node = button("", () => openInvite(event.id), "agenda-item");
-      const tile = element("span", format(date,{weekday:"short"}), "date-tile");
-      tile.append(element("b", date.getDate()), element("small", format(date,{month:"short"})));
-      const copy = element("span", null, "agenda-copy");
-      copy.append(element("strong",event.title), element("small",[
-        date.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}), event.location_name
-      ].filter(Boolean).join(" · ")));
-      node.append(tile,copy);
-      if (historyTab) {
-        const canceled = ["cancelled","canceled"].includes(event.status);
-        const role = hosted ? "Hosted" : "Joined";
-        node.append(element("span", canceled ? role + " · Canceled" : role, "role"));
-      }
-      list.append(node);
+      const canceled = ["cancelled","canceled"].includes(event.status);
+      const role = historyTab ? (hosted ? "Hosted" : "Joined") + (canceled ? " · Canceled" : "") : "";
+      const item=normalize(event,event.event_type==="tournament"?"Tournaments":"Events");
+      list.lastElementChild.insertAdjacentHTML("beforeend",previewCard({...item,href:null},{role}));
+      list.lastElementChild.lastElementChild.querySelector("button").onclick=()=>openInvite(event.id);
     }
   }
 
@@ -127,12 +139,30 @@
     const historyTab = activeTab === "history";
     const rows = [];
     try {
+      const [cards,catalog]=await Promise.all([import("/assets/home/cards.js"),import("/assets/home/catalog.js")]);
+      if(version!==listRequest)return;
+      previewCard=cards.previewCard;
+      normalize=catalog.normalize;
+      const fields=summaryFields+",city,price_cents,is_free,pay_what_you_can,background_theme,image_url,category:categories!events_category_id_fkey(slug)";
+      const schedulePage=async from=>{
+        const query=columns=>client.rpc("get_my_profile_events", {p_history:historyTab})
+          .select(columns).order("start_time",{ascending:!historyTab}).order("id").range(from,from+249);
+        const response=await query(fields);
+        if(response.error?.code==="PGRST200") return result(await query(fields.split(",category:")[0]));
+        return result(response);
+      };
       for (let from = 0; ; from += 250) {
-        const page = result(await client.rpc("get_my_profile_events", {p_history:historyTab})
-          .select(summaryFields).order("start_time",{ascending:!historyTab}).order("id").range(from,from+249));
+        const page = activeTab==="log" ? result(await client.from("posts").select("id,body,image_urls,created_at")
+          .eq("author_id",user.id).eq("group_feed_only",false).eq("moderation_status","visible")
+          .order("created_at",{ascending:false}).order("id").range(from,from+249)) : await schedulePage(from);
         if (version !== listRequest) return;
         rows.push(...page);
         if (page.length < 250) break;
+      }
+      if(activeTab==="log"){
+        const {withMedia}=await import("/assets/home/media.js");
+        await Promise.all(rows.map(post=>withMedia(client,post)));
+        if(version!==listRequest) return;
       }
       if (historyTab) {
         rows.sort((a,b) => {
@@ -166,7 +196,8 @@
     tab.onkeydown = event => {
       if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
       event.preventDefault();
-      const target = event.key === "Home" ? "schedule" : event.key === "End" ? "history" : activeTab === "schedule" ? "history" : "schedule";
+      const names=["schedule","history","log"];
+      const target=event.key==="Home"?"schedule":event.key==="End"?"log":names[(names.indexOf(activeTab)+(event.key==="ArrowRight"?1:2))%3];
       selectTab(target);
       $("#tab-" + target).focus();
     };
@@ -223,7 +254,14 @@
     if (action === "join") { showPanel("#join-form","Join by link"); return; }
     setRoute({action});
     if (!authorize(() => navigate(action))) return;
-    if (action === "host") showPanel("#host-form","Create event");
+    if (action === "host") {
+      showPanel("#host-form","Create event");
+      const city=localStorage.getItem("awn-city");
+      host.elements.city.value=city==="DFW"?"Dallas":city || "";
+      if(host.elements.category.length===1) client.from("categories").select("id,name").eq("is_active",true).order("name").then(({data})=>{
+        if(data) host.elements.category.replaceChildren(new Option("Other",""),...data.map(c=>new Option(c.name,c.id)));
+      });
+    }
     if (action === "post") showPanel("#post-form","Create post");
     if (action === "payouts") showPayouts();
   }
@@ -273,8 +311,13 @@
           throw new Error("An active Stripe payout account is required to publish a paid event.");
       }
       if (identity !== owner) return;
+      const {uploadPhoto}=await import("/assets/home/media.js");
+      const image_url=await uploadPhoto(client,owner,fields.cover?.files[0],"events","events/"+crypto.randomUUID());
+      if(identity!==owner) return;
       const created = result(await client.rpc("create_current_user_event",{p_event:{
-        title:fields.title.value.trim(), location_name:fields.venue.value.trim(), description:fields.description.value.trim(),
+        image_url,
+        title:fields.title.value.trim(), city:fields.city.value.trim(),
+        category_ids:fields.category.value?[fields.category.value]:[], location_name:fields.venue.value.trim(), description:fields.description.value.trim(),
         event_type:"standard", visibility:"public", status:"published", start_time:start.toISOString(), end_time:end ? end.toISOString() : null,
         timezone:Intl.DateTimeFormat().resolvedOptions().timeZone, capacity:fields.capacity.value ? Number(fields.capacity.value) : null,
         is_free:!paid, price_cents:paid ? Math.round(Number(fields.price.value)*100) : 0, currency:"USD"
@@ -294,9 +337,14 @@
       const body = post.elements.body.value.trim();
       if (!body) throw new Error("Write something before publishing.");
       postId ||= crypto.randomUUID();
-      result(await client.from("posts").upsert({id:postId,author_id:owner,author_kind:"user",body,image_urls:[],video_urls:[]},{onConflict:"id",ignoreDuplicates:true}));
+      const id=postId;
+      const {uploadPhoto}=await import("/assets/home/media.js");
+      const image=await uploadPhoto(client,owner,post.elements.picture?.files[0],"posts","posts/"+id);
+      if(identity!==owner) return;
+      result(await client.from("posts").upsert({id,author_id:owner,author_kind:"user",body,image_urls:image?[image]:[],video_urls:[],media_kind:image?"image":null},{onConflict:"id",ignoreDuplicates:true}));
       if (identity !== owner) return;
       post.reset(); postId = null;
+      selectTab("log");
       confirm("Post published","Your post is now on your Awnbeat profile.");
     });
   };
@@ -323,13 +371,18 @@
     status.textContent = "Loading event…";
     try {
       if (!client) throw new Error("Event access is unavailable. Refresh to try again.");
-      const listed = events.find(item => item.id === id);
+      const listed = activeTab==="log"?null:events.find(item => item.id === id);
       const query = client.from("events").select(inviteFields).eq(uuid.test(id) ? "id" : "public_link_slug",id);
       const event = result(await query.eq("status", listed?.status || "published").maybeSingle());
       if (token !== panelRequest) return;
       if (!event) {
         status.textContent = user ? "This invitation is unavailable to your account." : "Sign in to check this invitation.";
         if (!user) showInviteAuthButtons(panel,id);
+        return;
+      }
+      if(event.event_type==="tournament" && event.visibility==="public"){
+        status.textContent="";
+        panel.append(element("h3",event.title),button("View tournament",()=>location.assign("/web/tournaments/"+event.id)));
         return;
       }
       const roster = event.event_type === "game" && event.is_match_setup_enabled;
@@ -352,7 +405,7 @@
       }
       if (["canceled","cancelled"].includes(event.status)) { panel.append(element("p","This event was canceled.")); return; }
       if (event.creator_id === user?.id) { panel.append(element("p",isUpcoming(event) ? "You’re hosting this event." : "You hosted this event.")); return; }
-      if (rsvp?.status === "going" || events.some(item => item.id === event.id)) {
+      if (rsvp?.status === "going" || (activeTab!=="log" && events.some(item => item.id === event.id))) {
         panel.append(element("p",isUpcoming(event) ? "You’re going. This event is on your schedule." : "You joined this event."));
         if (checkoutReturned) { $("#page-status").textContent = ""; selectTab("schedule"); }
         return;
@@ -566,6 +619,8 @@
     client = detail.client;
     const previous = identity;
     user = detail.user;
+    document.body.classList.toggle("member-dashboard",!!user);
+    if(user && !$(".atmosphere-field"))document.body.insertAdjacentHTML("afterbegin",'<div aria-hidden="true" class="atmosphere-field"></div>');
     identity = user?.id || null;
     if (identity !== previous) {
       if (previous) {

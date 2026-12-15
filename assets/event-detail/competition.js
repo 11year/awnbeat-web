@@ -11,7 +11,7 @@
   }
   document.addEventListener("click", event => {
     if (event.target.closest("[data-sign-in]")) document.querySelector("#account-button").click();
-    const link = event.target.closest(".competition-tabs a");
+    const link = event.target.closest(".competition-tabs a, .competition-actions a[href=\"#register\"]");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.hash !== location.hash) history.pushState(null, "", link.hash);

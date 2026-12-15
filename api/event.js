@@ -100,3 +100,5 @@ module.exports = async function handler(req, res) {
   }
   res.end(documentHtml(null, {}, `${SITE_ORIGIN}/events/${encodeURIComponent(id)}`, null, req.query?.kind === "tournament" ? "tournament" : "event"));
 };
+
+module.exports.detailPage = detailPage;
