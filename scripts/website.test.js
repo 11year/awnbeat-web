@@ -459,8 +459,9 @@ test("benefits add goals and the form opens an editable, prefilled Calendly embe
   assert.match(goals[0].error, /Choose at least one/);
 });
 
-test("brand questions use bullets and explain geography and costs", () => {
+test("brand questions follow the intake form and explain geography and costs", () => {
   const html = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  assert.match(html, /<form id="brief"[^]*?<\/form>[^]*?<section id="questions"/);
   const faq = html.split('<section id="questions"')[1].split("</section>")[0];
   assert.equal(faq.match(/<summary>/g).length, 4);
   assert.match(faq, /<ul>\s*<li>/);
