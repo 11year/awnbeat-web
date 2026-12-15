@@ -9,8 +9,9 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const local = (key, fallback = []) =>
   JSON.parse(localStorage.getItem("awn-preview-" + key) || "null") || fallback;
 const store = (key, data) => localStorage.setItem("awn-preview-" + key, JSON.stringify(data));
-const names = "id,name,username,city,bio,photo_url";
-const memberName = (row) => row?.name || row?.username || "Member";
+const names = "id,name,username,username_claimed_at,city,bio,photo_url";
+const memberName = (row) => row?.name || "Member";
+const memberHandle = (row) => row?.username_claimed_at && row.username ? "@" + row.username : "";
 const options = (list) => list.map((label) => `<option>${esc(label)}</option>`).join("");
 
 export function navigation(state, city, params, signIn) {
@@ -177,13 +178,16 @@ export function navigation(state, city, params, signIn) {
       panel(
         memberName(person),
         `
+        <div class="member-profile-heading">
+          <span class="member-handle">${esc(memberHandle(person))}</span>
+          ${me ? button("edit", "Edit profile") : ""}
+        </div>
         ${photo(person.photo_url) ? `<img class="member-picture" src="${photo(person.photo_url)}" alt="">` : ""}
-        <p>${esc([person.username && "@" + person.username, person.city].filter(Boolean).join(" · "))}</p>
+        ${person.city ? `<p>${esc(person.city)}</p>` : ""}
         <p>${esc(person.bio)}</p>
         <div class="line">${
           me
-            ? button("edit", "Edit profile") +
-              button("make-post", "Create post") +
+            ? button("make-post", "Create post") +
               (preview
                 ? link("/", "Exit preview")
                 : link("/dashboard/", "Schedule & payouts") + button("account", "Account"))
@@ -232,7 +236,8 @@ export function navigation(state, city, params, signIn) {
       $("#edit").onclick = () => {
         panel(
           "Edit profile",
-          `<form><label>Display name<input name="name" maxlength="50" value="${esc(person.name)}" required></label>
+          `<form>${memberHandle(person) ? `<label>Handle<input value="${esc(memberHandle(person))}" readonly></label>` : ""}
+          <label>Display name<input name="name" maxlength="50" value="${esc(person.name)}" required></label>
           <label>City<input name="city" maxlength="70" value="${esc(person.city)}"></label>
           ${preview ? "" : '<label>Profile photo<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>'}
           <label>Bio<textarea name="bio" rows="3" maxlength="250">${esc(person.bio)}</textarea></label><button class="primary">Save changes</button></form>`,
@@ -349,11 +354,14 @@ export function navigation(state, city, params, signIn) {
       }
     });
 
-  function people(list) {
+  function people(list, showHandles = false) {
     return list
       .map(
-        (p) =>
-          `<button data-user="${esc(p.id)}" class="line person">${icon("profile")}${esc(memberName(p))} ${icon("next")}</button>`,
+        (p) => {
+          const handle = showHandles ? memberHandle(p) : "";
+          return `<button data-user="${esc(p.id)}" class="line person">${icon("profile")}
+            <span>${esc(memberName(p))}${handle ? `<small class="member-handle">${esc(handle)}</small>` : ""}</span>${icon("next")}</button>`;
+        },
       )
       .join("");
   }
@@ -407,7 +415,7 @@ export function navigation(state, city, params, signIn) {
       }
       panel(
         "Messages",
-        `${preview ? "" : '<form><label>Find people<input type="search" required name="q" placeholder="Name or username"></label><button class="pill outline">Search</button></form><div id="people"></div>'}
+        `${preview ? "" : '<form><label>Find people<input type="search" required name="q" placeholder="Name or @handle"></label><button class="pill outline">Search</button></form><div id="people"></div>'}
       ${people(users)}${chats
         .map((g, i) =>
           g.topics
@@ -427,21 +435,22 @@ export function navigation(state, city, params, signIn) {
         .forEach((b) => (b.onclick = () => conversation(chats[b.dataset.chat], b.dataset.topic)));
       if (!preview)
         task(inside.querySelector("form"), async (data) => {
-          const query = data
-            .get("q")
-            .replace(/[^\p{L}\p{N} _-]/gu, "")
-            .trim();
-          if (!query) throw Error("Enter a name.");
-          const matches = await read(
-            client
-              .from("users")
-              .select(names)
-              .or("name.ilike.*" + query + "*,username.ilike.*" + query + "*")
-              .neq("id", uid)
-              .limit(20),
-          );
+          const query = data.get("q").trim();
+          const exactHandle = query.startsWith("@");
+          const handle = query.replace(/^@/, "").toLowerCase();
+          const validHandle = /^[a-z0-9][a-z0-9_]{2,23}$/.test(handle);
+          const displayName = query.replace(/[^\p{L}\p{N} _-]/gu, "").trim();
+          if (exactHandle && !validHandle) throw Error("Enter a complete @handle.");
+          if (!displayName) throw Error("Enter a name or @handle.");
+
+          const candidates = () => client.from("users").select(names).neq("id", uid).eq("account_status", "active");
+          const [handleMatches, nameMatches] = await Promise.all([
+            validHandle ? read(candidates().eq("username", handle).not("username_claimed_at", "is", null).limit(1)) : [],
+            exactHandle ? [] : read(candidates().ilike("name", "%" + displayName + "%").limit(20)),
+          ]);
+          const matches = [...handleMatches, ...nameMatches.filter((person) => person.id !== handleMatches[0]?.id)].slice(0, 20);
           if (!active()) return;
-          $("#people").innerHTML = people(matches) || "No matches.";
+          $("#people").innerHTML = people(matches, true) || "No matches.";
           $("#people")
             .querySelectorAll("button")
             .forEach((b, i) => (b.onclick = () => showProfile(matches[i].id)));

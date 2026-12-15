@@ -270,7 +270,8 @@ main {
 }
 .profile-stats dt { font-size: .8rem; color: var(--muted); font-weight: 600; }
 .profile-about { padding: 18px 0; border-bottom: 1px solid var(--line); }
-#profile-meta { color: var(--muted); font-size: .9rem; }
+#profile-meta, #profile-handle { color: var(--muted); font-size: .9rem; }
+#profile-handle { margin: 2px 0 0; }
 #profile-bio { margin-top: 6px; white-space: pre-line; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .buttons .btn {

@@ -672,6 +672,17 @@ body:has(dialog[open]) {
 #rating .line {
   gap: 4px;
 }
+.member-profile-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.member-handle {
+  display: block;
+  color: var(--gray);
+  font-size: .875rem;
+}
 .member-picture {
   width: 84px;
   height: 84px;

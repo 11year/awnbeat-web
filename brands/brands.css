@@ -608,10 +608,10 @@ h1 {
 }
 .campaign-targets strong {
   display: block;
-  color: var(--green);
+  color: var(--orange);
   font-size: clamp(32px, 8cqi, 46px);
   font-weight: 620;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   line-height: 1;
   margin-bottom: 6px;
 }
@@ -623,7 +623,7 @@ h1 {
   }
   .campaign-targets li {
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 84px 1fr;
     align-items: center;
     padding-block: 9px;
   }

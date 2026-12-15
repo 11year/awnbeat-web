@@ -514,7 +514,7 @@ test("Brands separates cited survey findings from the example campaign before th
     ([, count, label]) => [count, label],
   ), [
     ["20+", "Community partnerships"],
-    ["40+", "Brand touchpoints"],
+    ["100+", "Brand touchpoints"],
     ["20+", "Community audiences"],
   ]);
   assert.match(budget, /<\/ul>\s*<\/div>\s*<\/figure>$/);

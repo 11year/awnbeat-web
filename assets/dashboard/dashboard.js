@@ -50,7 +50,10 @@
   function paintProfile(profile = {}) {
     const name = profile.name || user?.user_metadata?.name || user?.user_metadata?.full_name;
     $("#profile-name").textContent = name || (user ? "My profile" : "Your profile");
-    $("#profile-meta").textContent = [profile.username && "@" + profile.username, profile.city].filter(Boolean).join(" · ")
+    const handle = $("#profile-handle");
+    handle.textContent = profile.username_claimed_at && profile.username ? "@" + profile.username : "";
+    handle.hidden = !handle.textContent;
+    $("#profile-meta").textContent = profile.city
       || (user ? "Awnbeat member" : "Sign in to see your events and activity.");
     const stats = { followers: profile.followers_count, following: profile.following_count, activities: profile.interests?.length };
     for (const [key, count] of Object.entries(stats)) {
@@ -637,7 +640,7 @@
     if (user && (identity !== previous || user.user_metadata?.name !== $("#profile-name").textContent)) {
       const id = user.id;
       setTimeout(async () => {
-        const {data,error} = await client.from("users").select("name,username,bio,city,photo_url,followers_count,following_count,interests").eq("id",id).maybeSingle();
+        const {data,error} = await client.from("users").select("name,username,username_claimed_at,bio,city,photo_url,followers_count,following_count,interests").eq("id",id).maybeSingle();
         if (identity === id && !error && data) paintProfile(data);
       },0);
     }

@@ -40,7 +40,7 @@ module.exports = function handler(req, res) {
   <aside class="sidebar">${brand}${nav()}<a class="support" href="/support/">Help &amp; support</a></aside>
   <dialog id="drawer" aria-label="Dashboard menu"><div class="drawer-head">${brand}${close}</div>${nav()}<a class="support" href="/support/">Help &amp; support</a></dialog>
   <div class="workspace"><header class="topbar"><button class="square" id="menu-toggle" aria-label="Open dashboard menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">${glyph("menu")}</button>
-  <h1 id="profile-name">Your profile</h1>
+  <div><h1 id="profile-name">Your profile</h1><p id="profile-handle" hidden></p></div>
   <button class="btn outline" id="account-button" aria-haspopup="dialog">Sign in</button></header>
   <main id="main" tabindex="-1"><section class="profile-card" aria-labelledby="profile-name">
     <div class="profile-overview">

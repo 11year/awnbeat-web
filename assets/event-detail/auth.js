@@ -5,7 +5,9 @@
   const options = dialog.querySelector("#auth-options");
   const form = dialog.querySelector("#auth-email");
   const profile = dialog.querySelector("#auth-profile");
+  const handleForm = dialog.querySelector("#auth-handle");
   const account = dialog.querySelector("#auth-account");
+  const close = dialog.querySelector(".auth-close");
   const title = dialog.querySelector("h2");
   const message = dialog.querySelector("#auth-message");
   const credentials = profile.querySelector("#signup-credentials");
@@ -17,12 +19,16 @@
   let session;
   let joining = false;
   let busy = false;
+  let confirmedHandle = false;
+  let handleLookup;
 
   function showPanel(panel, heading) {
     options.hidden = panel !== options;
     form.hidden = panel !== form;
     account.hidden = panel !== account;
     profile.hidden = panel !== profile;
+    handleForm.hidden = panel !== handleForm;
+    close.hidden = panel === handleForm;
     title.textContent = heading;
     message.textContent = "";
     if (panel !== form) form.elements.password.value = "";
@@ -42,6 +48,7 @@
   function openPrompt(forJoin) {
     joining = forJoin;
     if (session?.user.user_metadata?.web_profile_setup) showProfile(session.user);
+    else if (session && !confirmedHandle) showHandle();
     else if (session) showAccount();
     else showOptions();
     if (!dialog.open) dialog.showModal();
@@ -71,18 +78,28 @@
     profile.elements.displayName.focus();
   }
 
+  function showHandle(legacyName) {
+    if (handleForm.hidden) {
+      showPanel(handleForm, "Choose your handle");
+    }
+    if (legacyName && !handleForm.elements.handle.value) handleForm.elements.handle.value = "@" + legacyName;
+    if (!dialog.open) dialog.showModal();
+    handleForm.elements.handle.focus();
+  }
+
   async function saveProfile(user, name) {
     const row = { id: user.id, name };
     const { web_profile_setup: setupId, web_profile_has_photo: hadPhoto } = user.user_metadata;
     const { error } = await client.from("users").upsert(row, { onConflict: "id" }).select("id").single();
     if (error) throw error;
     if (session?.user.id !== user.id) throw new Error("Sign in again to finish saving your profile.");
-    const { error: authError } = await auth.updateUser({ data: { name, web_profile_setup: null, web_profile_has_photo: null } });
+    const { data, error: authError } = await auth.updateUser({ data: { name, web_profile_setup: null, web_profile_has_photo: null } });
     if (authError) throw authError;
     if (hadPhoto) {
       const host = new URL(dialog.dataset.url).host;
       localStorage.removeItem("awn-profile-photo:" + host + ":" + setupId);
     }
+    return data.user;
   }
 
   async function finishSignIn(next) {
@@ -91,10 +108,52 @@
     if (metadata?.web_profile_setup) {
       showProfile(next.user);
       if (!dialog.open) dialog.showModal();
-      await saveProfile(next.user, profile.elements.displayName.value);
+      const user = await saveProfile(next.user, profile.elements.displayName.value);
+      if (session?.user.id !== user.id) return;
+      updateSession({ ...next, user });
     }
+    await finishAccountSetup();
+  }
+
+  async function finishAccountSetup() {
+    if (!await checkHandle()) return;
     if (joining) showAccount();
     else if (dialog.open) dialog.close();
+  }
+
+  async function checkHandle() {
+    const user = session?.user;
+    if (!user) return false;
+    if (user.user_metadata?.web_profile_setup) {
+      if (profile.hidden || profileOwner !== user.id) showProfile(user);
+      if (!dialog.open) dialog.showModal();
+      return false;
+    }
+    if (confirmedHandle) return true;
+
+    // One read per account while sign-in or session restoration settles.
+    if (!handleLookup) {
+      handleLookup = Promise.resolve(client.from("users").select("username,username_claimed_at").eq("id", user.id).single());
+    }
+    const lookup = handleLookup;
+    const { data, error } = await lookup;
+    if (session?.user.id !== user.id || handleLookup !== lookup) return false;
+    if (error) {
+      handleLookup = null;
+      showHandle();
+      message.textContent = "Your handle couldn’t be checked. Confirm to try again, or sign out.";
+      return false;
+    }
+    if (!data.username_claimed_at) {
+      showHandle(data.username);
+      return false;
+    }
+    if (!confirmedHandle) {
+      confirmedHandle = true;
+      publishSession();
+      if (dialog.open && !handleForm.hidden) showAccount();
+    }
+    return true;
   }
 
   function callbackUrl() {
@@ -134,16 +193,25 @@
     }
   }
 
-  function updateSession(next) {
-    session = next;
-    document.dispatchEvent(new CustomEvent("awn-account", { detail: { client, user: next?.user || null } }));
+  function publishSession() {
+    document.dispatchEvent(new CustomEvent("awn-account", { detail: { client, user: session?.user || null } }));
     updateBoard(session?.access_token);
+  }
+
+  function updateSession(next) {
+    if (session?.user.id !== next?.user.id) {
+      confirmedHandle = false;
+      handleLookup = null;
+      handleForm.reset();
+      if (session && next) {
+        session = null;
+        publishSession();
+      }
+    }
+    session = next;
     header.textContent = session ? "Account" : "Sign in";
-    if (dialog.open && session && !busy && account.hidden) {
-      if (session.user.user_metadata?.web_profile_setup) {
-        if (profile.hidden || profileOwner !== session.user.id) showProfile(session.user);
-      } else showAccount();
-    } else if (dialog.open && !session && (!account.hidden || profileOwner)) {
+    if (!session || confirmedHandle) publishSession();
+    if (dialog.open && !session && (!account.hidden || !handleForm.hidden || profileOwner)) {
       resetProfile();
       showOptions();
     }
@@ -157,7 +225,7 @@
     }
     busy = true;
     message.textContent = "";
-    const controls = dialog.querySelectorAll("#auth-options button, #auth-email button, #auth-profile button, #auth-profile input, #sign-out");
+    const controls = dialog.querySelectorAll("#auth-options button, #auth-email button, #auth-profile button, #auth-profile input, #auth-handle button, #auth-handle input, #sign-out");
     controls.forEach(control => { control.disabled = true; });
     try {
       await action();
@@ -166,6 +234,7 @@
     } finally {
       busy = false;
       controls.forEach(control => { control.disabled = false; });
+      if (dialog.open && !handleForm.hidden) handleForm.elements.handle.focus();
     }
   }
 
@@ -177,10 +246,13 @@
     else showEmail();
   });
   if (!document.querySelector(".competition")) join?.addEventListener("click", () => {
-    if (session && !session.user.user_metadata?.web_profile_setup) proceed.click();
+    if (session && confirmedHandle) proceed.click();
     else openPrompt(true);
   });
-  dialog.querySelector(".auth-close").addEventListener("click", () => dialog.close());
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", event => {
+    if (session && !confirmedHandle && !handleForm.hidden) event.preventDefault();
+  });
   dialog.addEventListener("close", () => {
     if (!dialog.open) { form.reset(); resetProfile(); }
   });
@@ -224,8 +296,11 @@
         if (!session.user.user_metadata?.web_profile_setup || profileOwner !== session.user.id) {
           throw new Error("Reopen your account to continue.");
         }
-        await saveProfile(session.user, name);
-        if (joining) showAccount(); else dialog.close();
+        const active = session;
+        const user = await saveProfile(active.user, name);
+        if (session?.user.id !== user.id) return;
+        updateSession({ ...active, user });
+        await finishAccountSetup();
         return;
       }
       const setupId = crypto.randomUUID();
@@ -245,6 +320,35 @@
     });
   });
 
+  handleForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const owner = session?.user.id;
+    const handle = handleForm.elements.handle.value.trim().replace(/^@/, "");
+    if (!/^[a-z0-9][a-z0-9_]{2,23}$/i.test(handle)) {
+      message.textContent = dialog.querySelector("#auth-handle-help").textContent;
+      return;
+    }
+    request(async () => {
+      const { data, error } = await client.rpc("claim_current_user_handle", { p_username: handle.toLowerCase() });
+      if (session?.user.id !== owner) return;
+      if (error) {
+        if (error.message === "Your handle has already been confirmed.") {
+          handleLookup = null;
+          await finishAccountSetup();
+          return;
+        }
+        throw error.code === "23505" ? new Error("That handle is already taken. Try another.") :
+          new Error("Your handle couldn’t be confirmed. Check your connection and try again.");
+      }
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (profile?.id !== owner || !profile.username_claimed_at) throw new Error("Your handle couldn’t be confirmed. Try again.");
+      confirmedHandle = true;
+      handleLookup = null;
+      publishSession();
+      await finishAccountSetup();
+    });
+  });
+
   function signOut() {
     return request(async () => {
       const { error } = await auth.signOut({ scope: "local" });
@@ -257,6 +361,7 @@
     if (session) signOut(); else showEmail();
   });
   dialog.querySelector("#sign-out").addEventListener("click", signOut);
+  dialog.querySelector("#handle-sign-out").addEventListener("click", signOut);
 
   async function initialize() {
     if (!window.supabase || !dialog.dataset.key) return;
@@ -264,7 +369,13 @@
       auth: { flowType: "pkce", detectSessionInUrl: false }
     });
     auth = client.auth;
-    auth.onAuthStateChange((_event, next) => updateSession(next));
+    auth.onAuthStateChange((_event, next) => {
+      updateSession(next);
+      // Supabase auth callbacks run under an auth lock. Check the public profile after it releases.
+      if (next) setTimeout(() => {
+        if (!busy && session?.user.id === next.user.id) checkHandle().catch(showRestoreError);
+      }, 0);
+    });
     const returned = sessionStorage.getItem("awn-event-auth-result");
     if (returned) {
       sessionStorage.removeItem("awn-event-auth-result");
@@ -277,14 +388,15 @@
         await finishSignIn(data.session);
       });
     }
-    if (document.querySelector("#action-dialog, #discover")) {
-      const { data } = await auth.getSession();
-      updateSession(data.session);
-      document.dispatchEvent(new Event("awn-auth-ready"));
-    }
+    const { data } = await auth.getSession();
+    updateSession(data.session);
+    await checkHandle();
+    document.dispatchEvent(new Event("awn-auth-ready"));
   }
-  initialize().catch(() => {
+
+  function showRestoreError() {
     openPrompt(false);
     message.textContent = "Sign-in could not be restored. Please sign in again.";
-  });
+  }
+  initialize().catch(showRestoreError);
 })();
