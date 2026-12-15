@@ -428,10 +428,46 @@ test("Awnbeat Network focuses on reaching active communities across Texas", () =
   const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
   assert.match(page, /We’re starting in Texas/);
   assert.match(page, /connects your brand with local groups through grassroots campaigns/i);
+  // Sponsorships appear only as a point of comparison in the example budget.
+  assert.doesNotMatch(page.replace(/<section id="advantage"[^]*?<\/section>/, "") + planner, /sponsor/i);
   assert.doesNotMatch(
     page + planner,
-    /sponsor|same club|one club|first season|Dallas.?(Fort Worth)?|DFW|after the first hello|campaign type/i,
+    /same club|one club|first season|Dallas.?(Fort Worth)?|DFW|after the first hello|campaign type/i,
   );
+});
+
+test("Brands separates cited survey findings from the example campaign before the Texas section", () => {
+  const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  assert.match(page, /id="examples"[^]*id="research"[^]*id="advantage"[^]*id="why"[^]*Where will you show up/);
+  const research = page.match(/<section id="research"[^]*?<\/section>/)[0];
+  const findings = [...research.matchAll(/<li>[^]*?<strong>(\d+%)[^]*?href="([^"]+)"[^]*?<\/li>/g)];
+  assert.deepEqual(findings.map(([, percent, url]) => [percent, new URL(url).hash]), [
+    ["95%", "#page=3"], ["92%", "#page=9"], ["61%", "#page=49"],
+  ]);
+  assert.match(research, /working professionals/);
+  assert.match(research, /more inclined to buy/);
+  const example = page.match(/<section id="advantage"[^]*?<\/section>/)[0];
+  assert.deepEqual(example.match(/\$[\d,.]+/g), ["$5,000"]);
+  assert.doesNotMatch(example, /attend|exposure/i);
+  const counts = [...example.matchAll(/<strong>(\d+) events<\/strong>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(counts, [20, 2]);
+  const [community, traditional] = counts;
+  const comparison = example.match(/<div class="comparison">[^]*?<\/div>/)[0];
+  assert.ok(comparison.includes(community / traditional + "×</strong> As many activation opportunities"));
+  assert.ok(comparison.includes((1 - traditional / community) * 100 + "%</strong> lower cost per event"));
+  const targets = example.split('<div class="campaign-targets">')[1];
+  assert.match(targets, /Illustrative campaign targets/);
+  assert.deepEqual([...targets.matchAll(/<strong>(\d+\+)<span[^]*?<h4>([^<]+)<\/h4>/g)].map(
+    ([, count, label]) => [count, label],
+  ), [
+    ["20+", "Community partnerships"],
+    ["40+", "Brand touchpoints"],
+    ["20+", "Community audiences"],
+  ]);
+  assert.match(targets, /20 distinct partner groups and two placements per group/);
+  assert.match(targets, /Audiences may overlap/);
+  assert.match(example, /Illustrative/i);
+  assert.match(example, /product and shipping costs are excluded/i);
 });
 
 test("the Brands page uses a single proposal path and static artwork in the media slots", () => {
