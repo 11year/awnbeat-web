@@ -447,6 +447,7 @@ test("Brands separates cited survey findings from the example campaign before th
   assert.match(research, /working professionals/);
   assert.match(research, /more inclined to buy/);
   const example = page.match(/<section id="advantage"[^]*?<\/section>/)[0];
+  assert.doesNotMatch(research + example, /\bdecal\b/);
   assert.deepEqual(example.match(/\$[\d,.]+/g), ["$5,000"]);
   assert.doesNotMatch(example, /attend|exposure/i);
   const counts = [...example.matchAll(/<strong>(\d+) events<\/strong>/g)].map((m) => Number(m[1]));
@@ -455,19 +456,17 @@ test("Brands separates cited survey findings from the example campaign before th
   const comparison = example.match(/<div class="comparison">[^]*?<\/div>/)[0];
   assert.ok(comparison.includes(community / traditional + "×</strong> As many activation opportunities"));
   assert.ok(comparison.includes((1 - traditional / community) * 100 + "%</strong> lower cost per event"));
-  const targets = example.split('<div class="campaign-targets">')[1];
+  const budget = example.match(/<figure class="budget">[^]*?<\/figure>/)[0];
+  const targets = budget.match(/<div class="campaign-targets">[^]*?<\/div>/)[0];
   assert.match(targets, /Illustrative campaign targets/);
-  assert.deepEqual([...targets.matchAll(/<strong>(\d+\+)<span[^]*?<h4>([^<]+)<\/h4>/g)].map(
+  assert.deepEqual([...targets.matchAll(/<li><strong>(\d+\+)<\/strong> <span>([^<]+)<\/span><\/li>/g)].map(
     ([, count, label]) => [count, label],
   ), [
     ["20+", "Community partnerships"],
     ["40+", "Brand touchpoints"],
     ["20+", "Community audiences"],
   ]);
-  assert.match(targets, /20 distinct partner groups and two placements per group/);
-  assert.match(targets, /Audiences may overlap/);
-  assert.match(example, /Illustrative/i);
-  assert.match(example, /product and shipping costs are excluded/i);
+  assert.match(budget, /<\/ul>\s*<\/div>\s*<\/figure>$/);
 });
 
 test("the Brands page uses a single proposal path and static artwork in the media slots", () => {

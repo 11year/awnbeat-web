@@ -481,20 +481,11 @@ h1 {
 .findings strong,
 .comparison strong {
   display: block;
-  position: relative;
   color: var(--ink);
   font-size: clamp(64px, 7.2vw, 112px);
   letter-spacing: -0.075em;
   font-weight: 620;
   line-height: 1;
-}
-.findings .decal {
-  width: 0.63em;
-  top: -0.17em;
-  left: calc(100% + 0.01em);
-}
-.findings .rays {
-  transform: rotate(100deg);
 }
 .findings p {
   max-width: 31ch;
@@ -545,8 +536,9 @@ h1 {
   font-size: 15px;
 }
 .budget {
+  container-type: inline-size;
   margin: 0;
-  padding: clamp(26px, 3.5vw, 56px);
+  padding: clamp(24px, 3vw, 44px);
   background: var(--ink);
   color: var(--ground);
   border-radius: var(--radius);
@@ -566,15 +558,8 @@ h1 {
   gap: 12px;
   justify-content: space-between;
   align-items: center;
-  margin: 30px 0 12px;
+  margin: 22px 0 10px;
   line-height: 1.3;
-}
-.budget .assumptions {
-  margin-top: 32px;
-  padding-top: 22px;
-  border-top: 1px solid #ffffff40;
-  font-size: 15px;
-  color: #cbd4c9;
 }
 .event-count strong {
   font-size: clamp(19px, 1.65vw, 26px);
@@ -592,40 +577,70 @@ h1 {
   background: linear-gradient(to right, var(--orange) 10%, #ffffff24 10%);
 }
 .campaign-targets {
-  grid-column: 1 / -1;
+  margin-top: 26px;
+  border-top: 1px solid #ffffff40;
+  padding-top: 22px;
+}
+.campaign-targets h3 {
+  font-size: clamp(19px, 1.6vw, 24px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.campaign-targets ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  border-top: 1px solid var(--line);
-  padding-top: clamp(38px, 4vw, 64px);
+  font-size: clamp(15px, 3.2cqi, 17px);
+  line-height: 1.2;
+  font-weight: 520;
+  text-wrap: balance;
 }
-.campaign-targets .eyebrow {
-  letter-spacing: 0.1em;
-  font-weight: 720;
-  line-height: 1.4;
+.campaign-targets li + li {
+  border-left: 1px solid #ffffff30;
 }
-.campaign-targets .findings {
-  margin-top: 36px;
+.campaign-targets li span {
+  display: block;
+  max-width: 7em;
+  margin-inline: auto;
 }
 .campaign-targets strong {
-  font-size: clamp(58px, 5.5vw, 86px);
-}
-.campaign-targets .decal {
-  width: 0.86em;
-  top: -0.08em;
-  left: calc(100% + 0.08em);
-}
-.campaign-targets h4 {
-  font-size: clamp(20px, 1.75vw, 28px);
-  letter-spacing: -0.035em;
+  display: block;
+  color: var(--green);
+  font-size: clamp(32px, 8cqi, 46px);
   font-weight: 620;
-  line-height: 1.2;
-  margin: 18px 0 0;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  margin-bottom: 6px;
 }
-.campaign-targets .findings p {
-  margin: 10px auto 0;
-}
-.campaign-targets .comparison-note {
-  margin: 34px auto 0;
-  text-wrap: balance;
+@container (max-width: 330px) {
+  .campaign-targets ul {
+    grid-template-columns: 1fr;
+    margin-top: 10px;
+    text-align: left;
+  }
+  .campaign-targets li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    padding-block: 9px;
+  }
+  .campaign-targets li + li {
+    border-left: 0;
+    border-top: 1px solid #ffffff30;
+  }
+  .campaign-targets li:last-child {
+    padding-bottom: 0;
+  }
+  .campaign-targets li span {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .campaign-targets strong {
+    margin-bottom: 0;
+  }
 }
 #why {
   background: var(--green);
