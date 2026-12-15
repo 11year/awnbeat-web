@@ -65,7 +65,7 @@
       <section id="examples" class="chapter">
         <div class="wrap">
           <div class="benefit-heading">
-            <h2>What your brand gains</h2>
+            <h2>A World of Opportunity Offline</h2>
             <div class="switcher" role="group" aria-label="Brand benefits" hidden>
               <button type="button" aria-pressed="true" aria-controls="reach">Focused reach</button>
               <button type="button" aria-pressed="false" aria-controls="recall">Real experience</button>
@@ -135,17 +135,16 @@
             <div class="media motion" data-slot="word-of-mouth">
               <div class="photo-crop">
                 <img
-                  src="/assets/home/leagues.jpg"
-                  data-source="stand-in"
-                  width="1672"
-                  height="941"
-                  alt="A local soccer team playing at sunset"
+                  src="/brands/golf-conversation.jpg"
+                  width="1254"
+                  height="1254"
+                  alt="Two friends chatting between holes on a golf course"
                   loading="lazy"
                 />
-                <span class="sticker megaphone" aria-hidden="true"></span>
                 <span class="decal heart" aria-hidden="true"></span>
+                <span class="decal sparkles" aria-hidden="true"></span>
               </div>
-              <span class="decal soccer" aria-hidden="true"></span>
+              <span class="sticker megaphone" aria-hidden="true"></span>
             </div>
             <div class="story">
               <h3>Become a name people know around town.</h3>
@@ -202,12 +201,12 @@
             <p><strong>10×</strong> As many activation opportunities</p>
             <p><strong>90%</strong> lower cost per event</p>
           </div>
-          <p class="comparison-note">Community activations vs. traditional sponsorships in this example.</p>
+          <p class="comparison-note">Awnbeat Network vs. traditional sponsorships in this example.</p>
         </div>
         <figure class="budget">
           <figcaption>How far could $5,000 go?</figcaption>
           <div class="event-count">
-            <p>Community activations</p>
+            <p>Awnbeat Network</p>
             <strong>20 events</strong>
           </div>
           <div class="event-bar" aria-hidden="true"></div>
@@ -231,19 +230,19 @@
           <div>
             <h2>Where will you show up?</h2>
             <p class="lead">
-              We’re starting in Texas. We bring your brand to local sports and fitness groups across the state,
-              from neighborhood courts to community trails.
+              Meet people where they spend time together, from the neighborhood court after work to the
+              trailhead on Saturday morning.
             </p>
             <div class="choices">
               <h3>Deepen your local presence</h3>
               <p>
-                Connect with sports and fitness communities across the neighborhoods you already serve. Your
-                brand can become familiar in more corners of the city.
+                Reach local sports and fitness groups in the neighborhoods you already serve. Give people a
+                chance to try your product alongside friends whose opinions they trust.
               </p>
               <h3>Spot an emerging market</h3>
               <p>
-                Compare interest across Texas cities. See where people ask for your product or seek out a nearby
-                store before you decide where to expand.
+                See which communities ask where to buy your product. Those conversations can help you decide
+                which neighborhood to reach next.
               </p>
             </div>
           </div>
@@ -276,8 +275,8 @@
           <details id="markets">
             <summary>Where will I reach people?</summary>
             <p>
-              In Texas. You’ll reach people where local groups meet to play, train and work out together. We’ll
-              confirm which groups are available before you commit.
+              You’ll reach people at local games, group workouts and other community gatherings. Tell us which
+              neighborhoods matter to your brand. We’ll confirm where groups are active before you commit.
             </p>
           </details>
           <details id="pricing">
@@ -297,13 +296,15 @@
         </div>
       </section>
       <section id="contact" class="wrap" aria-labelledby="contact-title">
-        <h2 id="contact-title">Let’s talk about your campaign.</h2>
-        <p>
+        <h2 id="contact-title" tabindex="-1">Let’s talk about your campaign.</h2>
+        <p id="contact-intro">
           Tell us what you want to achieve. On a call, we’ll explore which local communities fit your brand and
           what’s possible within your budget.
         </p>
         <noscript>
-          <a class="email" href="mailto:info@awnbeat.com?subject=Awnbeat%20Network%20inquiry">Email our team</a>
+          <a class="email" href="https://calendly.com/jay-awnbeat/awnbeat-network-discovery"
+            >Schedule a call on Calendly</a
+          >
         </noscript>
         <form id="brief" hidden>
           <label
@@ -376,11 +377,21 @@
               ><input type="checkbox" name="goals" value="Attract new customers" />Attract new customers</label
             >
           </fieldset>
-          <div class="request">
-            <button type="submit" class="cta">Request a call</button>
-            <small>Send the draft in your email app and we’ll reply to arrange a time.</small>
-          </div>
+          <button type="submit" class="cta">Choose a time</button>
         </form>
+        <div id="booking" hidden>
+          <div class="booking-actions">
+            <button id="edit-brief" type="button">Edit details</button>
+            <a
+              id="calendar-link"
+              href="https://calendly.com/jay-awnbeat/awnbeat-network-discovery"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open in Calendly</a
+            >
+          </div>
+          <div id="calendar"></div>
+        </div>
       </section>
     </main>
     <footer>

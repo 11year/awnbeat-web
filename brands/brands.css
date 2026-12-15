@@ -304,6 +304,8 @@ h1 {
 }
 .megaphone {
   background-position: 100% 100%;
+  left: -4%;
+  bottom: -5%;
   transform: rotate(-11deg);
 }
 /* Mascots straddle the frame. Smaller accents live inside the photo crop. */
@@ -326,12 +328,6 @@ h1 {
   left: -5%;
   transform: rotate(-10deg);
 }
-.soccer {
-  background-position: 100% 0;
-  bottom: -7%;
-  right: 18%;
-  transform: rotate(8deg);
-}
 .rays {
   background-position: 0 100%;
   width: 8%;
@@ -347,10 +343,14 @@ h1 {
 }
 .heart {
   background-position: 100% 100%;
-  width: 18%;
-  top: 7%;
-  left: 19%;
+  width: 15%;
+  top: 6%;
+  left: 43%;
   transform: rotate(-9deg);
+}
+#recommendations .sparkles {
+  width: 14%;
+  inset: auto 5% 9% auto;
 }
 .chapter,
 #questions {
@@ -416,7 +416,7 @@ h1 {
 }
 .photo-crop > img,
 .scene {
-  object-position: 78% center;
+  object-position: center 30%;
   transition: transform 0.7s var(--ease);
 }
 /* Crop the photo and sticker together, using the original photo dimensions. */
@@ -820,7 +820,7 @@ form ::placeholder {
   color: #626861;
 }
 .goals,
-.request {
+#brief .cta {
   grid-column: 1/-1;
 }
 .goals {
@@ -870,16 +870,40 @@ form ::placeholder {
   accent-color: var(--ink);
   cursor: pointer;
 }
-.request {
+#brief .cta {
+  justify-self: center;
+}
+#contact-title {
+  scroll-margin-top: 24px;
+}
+#contact-title:focus {
+  outline: none;
+}
+#booking {
+  max-width: 1080px;
+  margin: 24px auto 0;
+}
+.booking-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 550;
+  margin-bottom: 12px;
 }
-.request small {
-  font-size: 15px;
-  max-width: 40ch;
-  text-wrap: balance;
+.booking-actions > * {
+  padding-block: 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#calendar iframe {
+  display: block;
+  width: 100%;
+  height: 760px;
+  border: 0;
+  border-radius: 18px;
+  background: white;
 }
 #contact .cta {
   background: var(--ink);
@@ -1169,13 +1193,20 @@ footer :focus-visible {
     grid-template-columns: 1fr;
     gap: 8px;
   }
-  .request {
-    flex-direction: column;
-    gap: 12px;
-    text-align: center;
-  }
-  .request .cta {
+  #brief .cta {
     width: 100%;
+  }
+  #contact:has(#booking:not([hidden])) {
+    width: 100%;
+    padding-inline: 0;
+  }
+  .booking-actions,
+  #contact:has(#booking:not([hidden])) #contact-title {
+    padding-inline: 5%;
+  }
+  #calendar iframe {
+    border-radius: 0;
+    height: 840px;
   }
   footer .wrap {
     gap: 16px;
