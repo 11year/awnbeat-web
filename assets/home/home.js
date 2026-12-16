@@ -3,6 +3,7 @@ import { $, icon, escape } from "./ui.js";
 const params = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params.has("preview");
 const explore = params.has("explore");
+const accountRequested = ["auth", "profile", "messages", "post"].some((key) => params.has(key));
 const city = $("#find select");
 const preferred = params.get("city") || localStorage.getItem("awn-city");
 if ([...city.options].some((o) => o.value === preferred)) city.value = preferred;
@@ -110,15 +111,20 @@ async function showFeed(user, client) {
   await start({ user, client, preview, city, carousel });
 }
 function problem() {
-  $("#problem").textContent = explore
-    ? "We couldn’t load activities. Refresh the page or choose another city."
-    : "We couldn’t load your account. Refresh the page or open your dashboard.";
-  const link = document.createElement("a");
-  link.href = explore ? "/" : "/dashboard/";
-  link.className = "pill outline";
-  link.textContent = explore ? "Back to home" : "Open dashboard";
-  $("#problem").append(link);
-  if (params.has("auth")) $("#problem").scrollIntoView();
+  if (!explore && !preview && !accountRequested && !sessionUser) return;
+
+  const alert = $("#problem");
+  if (explore || preview) {
+    alert.textContent = "We couldn’t load activities. Refresh the page or go back to the homepage.";
+    const link = document.createElement("a");
+    link.href = "/";
+    link.className = "pill outline";
+    link.textContent = "Back to home";
+    alert.append(link);
+  } else {
+    alert.textContent = "We couldn’t load your account. Refresh the page to try again.";
+  }
+  if (accountRequested) alert.scrollIntoView();
 }
 async function init() {
   if (preview) return showFeed({ id: "preview" }, null);
