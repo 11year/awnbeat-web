@@ -683,6 +683,10 @@ body:has(dialog[open]) {
   color: var(--gray);
   font-size: .875rem;
 }
+.edit-profile-handle {
+  font-size: 1rem;
+  text-align: center;
+}
 .member-picture {
   width: 84px;
   height: 84px;

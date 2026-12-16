@@ -1,5 +1,5 @@
 const { fetchPublicEvent, fetchHost, fetchGuestPreview } = require("./_supabase");
-const { SITE_ORIGIN, APP_STORE_URL, html, webUrl, priceLabel, dateLabels, calendarFile, icon, media, customSections, locationMap, actions, dialogs, header, footer, documentHtml } = require("../lib/detail");
+const { SITE_ORIGIN, APP_STORE_URL, html, webUrl, priceLabel, dateLabels, calendarFile, icon, media, customSections, locationMap, actions, dialogs, header, footer, documentHtml, externalListingPage } = require("../lib/detail");
 const { tournamentResponse } = require("../lib/competitions");
 
 function recurrence(event) {
@@ -52,6 +52,12 @@ function detailPage(event, host, photos, guests) {
   const link = webUrl(event.event_link);
   const count = event.attendee_count;
   const webLink = `${SITE_ORIGIN}/web/events/${event.id}`;
+  if (event.listing_source === "external") {
+    const activity = event.category?.slug?.replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+    return externalListingPage(event, photos, { kind: "event", description: event.description,
+      metadata: [activity, place, dates && dates.join(" · "), price], webLink, appAttrs,
+      details: place ? map.preview : "" });
+  }
   return `<main class="phone ${canJoin ? "active" : ""}">
     ${header}
     ${media(event, photos)}
@@ -85,7 +91,7 @@ module.exports = async function handler(req, res) {
     const event = id && await fetchPublicEvent(id, { detail: true });
     if (event?.event_type === "tournament") return await tournamentResponse(req, res, event);
     if (event && req.query?.kind !== "tournament") {
-      const [host, guests] = await Promise.all([
+      const [host, guests] = event.listing_source === "external" ? [{}, []] : await Promise.all([
         fetchHost(event.creator_id, event.group_id).catch(() => ({})),
         event.attendee_count > 0 ? fetchGuestPreview(event.id).catch(() => []) : []
       ]);

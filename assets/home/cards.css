@@ -194,6 +194,20 @@
 .preview-card img.preview-photo {
   object-fit: cover;
 }
+.preview-media-credit {
+  position: absolute;
+  inset: auto auto 6px 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: #171717c2;
+  color: white;
+  font-size: .75rem;
+}
+.preview-media:not(:has(.preview-photo)) .preview-media-credit { display: none; }
 .preview-card .preview-media .activity-art {
   padding: 10px;
 }

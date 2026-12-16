@@ -236,7 +236,7 @@ export function navigation(state, city, params, signIn) {
       $("#edit").onclick = () => {
         panel(
           "Edit profile",
-          `<form>${memberHandle(person) ? `<label>Handle<input value="${esc(memberHandle(person))}" readonly></label>` : ""}
+          `<form>${memberHandle(person) ? `<span class="edit-profile-handle">${esc(memberHandle(person))}</span>` : ""}
           <label>Display name<input name="name" maxlength="50" value="${esc(person.name)}" required></label>
           <label>City<input name="city" maxlength="70" value="${esc(person.city)}"></label>
           ${preview ? "" : '<label>Profile photo<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>'}

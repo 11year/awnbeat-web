@@ -52,6 +52,16 @@ const DETAIL_COLUMNS = [
   "category:categories!events_category_id_fkey(slug)"
 ].join(",");
 
+async function readListingDetail(columns, read) {
+  for (const fields of [",listing_source,external_listing_attribution", ",listing_source", ""]) {
+    try {
+      return await read(columns + fields);
+    } catch (error) {
+      if (!fields || error.code !== "42703" || !/\b(listing_source|external_listing_attribution)\b/.test(error.message)) throw error;
+    }
+  }
+}
+
 async function fetchPublicEvent(eventId, { detail = false } = {}) {
   const trimmedEventId = String(eventId || "").trim();
 
@@ -70,15 +80,18 @@ async function fetchPublicEvent(eventId, { detail = false } = {}) {
     params.set("public_link_slug", `eq.${trimmedEventId}`);
   }
 
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/events?${params.toString()}`, {
-    headers: supabaseHeaders({ Accept: "application/json" })
-  });
-
-  if (!response.ok) {
-    throw new Error(`Event lookup failed with ${response.status}`);
-  }
-
-  const rows = await response.json();
+  const read = async (columns) => {
+    params.set("select", columns);
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/events?${params.toString()}`, {
+      headers: supabaseHeaders({ Accept: "application/json" })
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw Object.assign(new Error(error.message || `Event lookup failed with ${response.status}`), { code: error.code });
+    }
+    return response.json();
+  };
+  const rows = detail ? await readListingDetail(DETAIL_COLUMNS, read) : await read(EVENT_COLUMNS);
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
 
@@ -168,5 +181,6 @@ module.exports = {
   fetchHost,
   fetchGuestPreview,
   fetchUpcomingPublicEventsForSitemap,
+  readListingDetail,
   isUuid
 };

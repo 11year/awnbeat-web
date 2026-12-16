@@ -111,6 +111,7 @@ export const eventColumns =
   "id,title,start_time,city,location_name,address,price_cents,capacity,attendee_count,image_url,event_type,description,category:categories!events_category_id_fkey(slug)";
 export const eventExtras =
   ",group_id,is_free,shows_as_game,event_categories(categories(name)),background_theme,pay_what_you_can,creator:users!events_creator_id_fkey(name),event_highlights(highlights(name))";
+const listingColumns = ",listing_source,external_listing_attribution";
 
 export async function schedule(client) {
   const end = new Date();
@@ -118,7 +119,7 @@ export async function schedule(client) {
   const rows = await withMetadata((full) =>
     client
       .rpc("get_my_profile_events", { p_history: false })
-      .select(full ? eventColumns + eventExtras : eventColumns.split(",category:")[0])
+      .select(full ? eventColumns + eventExtras + listingColumns : eventColumns.split(",category:")[0])
       .lt("start_time", end.toISOString())
       .order("start_time")
       .order("id"),
@@ -133,7 +134,7 @@ export async function load(client, city) {
     withMetadata((full) =>
       client
         .from("events")
-        .select(eventColumns + (full ? eventExtras : ""))
+        .select(eventColumns + (full ? eventExtras + listingColumns : ""))
         .eq("visibility", "public")
         .eq("status", "published")
         .is("completed_at", null)
@@ -142,10 +143,10 @@ export async function load(client, city) {
         .order("start_time")
         .order("id"),
     ),
-    pages(() =>
+    withMetadata((full) =>
       client
         .from("groups")
-        .select("id,name,description,bio,city,type,tags,category,photo_url,cover_photo_url,members_count")
+        .select("id,name,description,bio,city,type,tags,category,photo_url,cover_photo_url,members_count" + (full ? listingColumns : ""))
         .eq("visibility", "public")
         .or(area)
         .order("members_count", { ascending: false })

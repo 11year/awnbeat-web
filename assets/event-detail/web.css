@@ -1,3 +1,30 @@
+.sourced-listing .media { width: 100%; }
+.sourced-listing .gallery { border-radius: 16px; }
+.sourced-slide { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.sourced-slide .slide { display: block; height: auto; aspect-ratio: 2.2; }
+.sourced-slide .photo { position: absolute; height: 100%; object-fit: cover; }
+.media-credit {
+  position: absolute;
+  inset: auto auto 10px 10px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 1px solid #fff5;
+  border-radius: 999px;
+  background: #171717c2;
+  color: white;
+  font-size: .875rem;
+}
+.sourced-slide:has(.photo[hidden]) .media-credit { display: none; }
+.sourced-intro, .listing-attribution { display: grid; gap: 10px; }
+.sourced-metadata, .listing-attribution { color: var(--secondary); }
+.listing-attribution { border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); padding-top: 12px; }
+.listing-attribution > div { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.listing-attribution a { color: var(--ink); font-weight: 600; padding-block: 8px; }
+.listing-attribution p { font-size: .875rem; }
+
 body[data-record] {
   --page-width: 1120px;
   --ink: #19201d;

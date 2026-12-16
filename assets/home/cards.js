@@ -1,5 +1,6 @@
 // Shared by home, profile schedules and community event previews.
 import { escape as esc } from "./escape.js";
+import { listingMediaCredit, sourceDomain } from "./listing-source.js";
 // The artwork under a missing photo stays visible, including for expired signed URLs.
 if (typeof document !== "undefined")
   document.addEventListener(
@@ -23,7 +24,9 @@ function media(item) {
   const sticker = stickers.has(slug)
     ? `<img class="activity-art" alt="" loading="lazy" src="/assets/event-detail/activities/${slug}.webp">`
     : "";
-  return `<span class="preview-media">${sticker || '<img class="activity-art" alt="" src="/awnbeat-logo-mark.png">'}${url ? `<img class="preview-photo" src="${esc(url)}" alt="" loading="lazy">` : ""}</span>`;
+  const credit = listingMediaCredit(item, url);
+  const domain = credit ? esc(sourceDomain(credit)) : "";
+  return `<span class="preview-media">${sticker || '<img class="activity-art" alt="" src="/awnbeat-logo-mark.png">'}${url ? `<img class="preview-photo" src="${esc(url)}" alt="" loading="lazy">` : ""}${domain ? `<span class="preview-media-credit" aria-label="Media source, ${domain}">${domain}</span>` : ""}</span>`;
 }
 const line = (value, cls = "") => (value ? `<span class="${cls}">${esc(value)}</span>` : "");
 export function isNative(item) {
