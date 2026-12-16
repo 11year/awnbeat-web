@@ -42,6 +42,11 @@
   ],
   "rewrites": [
     {
+      "source": "/contact",
+      "has": [{ "type": "host", "value": "partners.awnbeat.com" }],
+      "destination": "/api/partner-contact"
+    },
+    {
       "source": "/dashboard",
       "destination": "/api/dashboard"
     },

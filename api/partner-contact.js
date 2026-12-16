@@ -1,0 +1,100 @@
+const { createHmac } = require("node:crypto");
+const page = require("./_partner-contact-page");
+const host = "partners.awnbeat.com";
+
+function validate(data) {
+  if (!data || typeof data !== "object" || data.website !== "") return null;
+  const fields = {
+    organization: 160,
+    name: 100,
+    email: 254,
+    role: 80,
+    phone: 32,
+  };
+  const result = {};
+  for (const [name, limit] of Object.entries(fields)) {
+    const value = data[name] ?? "";
+    if (
+      typeof value !== "string" ||
+      value.length > limit ||
+      /[\p{C}\p{Zl}\p{Zp}]/u.test(value)
+    )
+      return null;
+    result[name] = value.trim().replace(/\p{Zs}/gu, " ");
+  }
+  const { organization, name, email, phone } = result;
+  if (
+    !organization ||
+    !name ||
+    !/^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(email)
+  )
+    return null;
+  if (
+    phone &&
+    (!/^[0-9+(). -]+$/.test(phone) ||
+      !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))
+  )
+    return null;
+  return result;
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  );
+  if (req.headers.host !== host) return res.status(404).end();
+  if (req.method === "GET" || req.method === "HEAD") {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(200).end(req.method === "HEAD" ? "" : page);
+  }
+  if (req.method !== "POST") return res.status(405).end();
+  if (req.headers.origin !== "https://" + host) return res.status(403).end();
+  if (req.headers["content-type"]?.split(";")[0] !== "application/json")
+    return res.status(415).end();
+  if (Number(req.headers["content-length"]) > 8192)
+    return res.status(413).end();
+  let payload;
+  try {
+    payload = validate(req.body);
+  } catch {
+    return res.status(400).end();
+  }
+  if (!payload) return res.status(400).end();
+  try {
+    const config = JSON.parse(process.env.AWN_PARTNER_INTAKE);
+    if (!/^[a-z]{20}$/.test(config.ref)) throw new Error();
+    const ip =
+      req.headers["x-vercel-forwarded-for"] ||
+      req.headers["x-real-ip"] ||
+      req.socket.remoteAddress;
+    const client_hash = createHmac("sha256", config.key)
+      .update(ip)
+      .digest("hex");
+    const response = await fetch(
+      "https://" + config.ref + ".supabase.co/rest/v1/rpc/receive_awn_contact",
+      {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          "Content-Type": "application/json",
+          apikey: config.public,
+          "x-contact-key": config.key,
+        },
+        body: JSON.stringify({ payload, client_hash }),
+      },
+    );
+    if (!response.ok) throw new Error();
+    const saved = await response.json();
+    if (saved === false) return res.status(429).end();
+    if (saved !== true) throw new Error();
+    return res.status(204).end();
+  } catch {
+    return res.status(503).end();
+  }
+};
