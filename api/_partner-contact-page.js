@@ -11,14 +11,10 @@ module.exports = `<!doctype html>
 <header><img src="/awnbeat-logo-mark.png" width="42" height="42" alt="">Awnbeat</header>
 <main>
 <form method="post" action="/contact">
-<div><h1>Partner contact information</h1>
-<p>Who should receive proposals for your organization?</p></div>
+<h1>Partner contact information</h1>
 <label>Organization<input name="organization" required maxlength="160" autocomplete="organization" placeholder="Community or organization name"></label>
-<div class="pair">
 <label>Full name<input name="name" required maxlength="100" autocomplete="name" placeholder="First and last name"></label>
-<label>Role <span>Optional</span><input name="role" maxlength="80" autocomplete="organization-title" placeholder="Organizer, coach, director…"></label>
-</div>
-<label>Proposal email<input name="email" required maxlength="254" type="email" autocomplete="email" placeholder="you@organization.com"></label>
+<label>Email<input name="email" required maxlength="254" type="email" autocomplete="email" placeholder="you@organization.com"></label>
 <label>Phone <span>Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="(000) 000-0000"></label>
 <label hidden>Leave blank<input tabindex="-1" name="website" autocomplete="off"></label>
 <div role="alert" hidden></div>

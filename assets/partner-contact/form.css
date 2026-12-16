@@ -78,11 +78,6 @@ small {
   line-height: 1.55;
   margin: 8px 0 0;
 }
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 14px;
-}
 label,
 button {
   font-weight: 650;
@@ -195,8 +190,7 @@ h2 {
   main {
     margin-top: 22px;
   }
-  section,
-  .pair {
+  section {
     grid-template-columns: 1fr;
   }
   form,
@@ -207,8 +201,7 @@ h2 {
   .message {
     padding: 25px 21px;
   }
-  form,
-  .pair {
+  form {
     gap: 16px;
   }
   input {
