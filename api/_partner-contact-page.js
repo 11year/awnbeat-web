@@ -4,13 +4,17 @@ module.exports = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partner contact information · Awnbeat</title>
 <link rel="icon" href="/awnbeat-logo-mark.png">
+<link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/assets/partner-contact/form.css">
 <script defer src="/assets/partner-contact/form.js"></script>
 </head>
-<body>
-<header><img src="/awnbeat-logo-mark.png" width="42" height="42" alt="">Awnbeat</header>
+<body class="partner-theme">
+<div class="partner-atmosphere" aria-hidden="true"></div>
+<header class="partner-brand-bar partner-glass partner-ring">
+  <div class="partner-wordmark"><img src="/awnbeat-logo-mark.png" width="45" height="45" alt=""><span>Awnbeat <strong>Partners</strong></span></div>
+</header>
 <main>
-<form method="post" action="/contact">
+<form class="partner-glass partner-ring" method="post" action="/contact">
 <h1>Partner contact information</h1>
 <label>Organization<input name="organization" required maxlength="160" autocomplete="organization" placeholder="Community or organization name"></label>
 <label>Full name<input name="name" required maxlength="100" autocomplete="name" placeholder="First and last name"></label>
@@ -37,11 +41,11 @@ module.exports = `<!doctype html>
 <label hidden>Leave blank<input tabindex="-1" name="website" autocomplete="off"></label>
 <div role="alert" hidden></div>
 <noscript>Enable JavaScript to send your contact information.</noscript>
-<button disabled type="submit"><span>Submit contact</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<button class="partner-primary partner-ring" disabled type="submit"><span>Submit contact</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Your information stays private.</small>
 </form>
-<section hidden>
-<div class="welcome"><h1>Awnbeat Partner Portal</h1>
+<section class="partner-glass partner-ring" hidden>
+<div class="welcome partner-welcome"><h1>Awnbeat Partner Portal</h1>
 <img src="/awnbeat-logo-mark.png" width="204" height="204" alt="">
 <p>Review proposals, track earnings, and manage requests for your community.</p></div>
 <div class="message"><span role="status">✓ &nbsp;Contact received</span>

@@ -1,0 +1,280 @@
+/* Also shipped by awnbeat-web as brands/partner-theme.css. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("./hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.partner-theme {
+  --partner-font: "Hanken Grotesk", system-ui, sans-serif;
+  --partner-ground: #fdf6e3;
+  --partner-ink: #18211c;
+  --partner-body: #425047;
+  --partner-accent-text: #276143;
+  --partner-green: #8cd9a6;
+  --partner-orange: #fa9959;
+  --partner-blue: #7acceb;
+  --partner-line: #182b2029;
+  --partner-surface: linear-gradient(145deg, #fffffff0, #ffffff8c);
+  --partner-solid: #fffdf6;
+  --partner-inset: #ffffff96;
+  --partner-rim: #ffffffbf;
+  --partner-shadow: 0 2px 5px #20372408, 0 10px 32px #20372413;
+  --partner-action: #18251d;
+  --partner-radius: clamp(20px, 2vw, 28px);
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  min-height: 100dvh;
+  background: var(--partner-ground);
+  color: var(--partner-ink);
+  color-scheme: only light;
+  font: 400 16px/1.5 var(--partner-font);
+  letter-spacing: -0.014em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.partner-theme::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(240px, 34vw, 475px);
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      color-mix(in srgb, var(--partner-green) 65%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      ellipse at 48% -5%,
+      color-mix(in srgb, var(--partner-orange) 48%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 90% 0%,
+      color-mix(in srgb, var(--partner-blue) 60%, transparent),
+      transparent 53%
+    );
+  mask-image: linear-gradient(black, transparent);
+}
+
+.partner-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.4;
+  z-index: -2;
+}
+
+.partner-atmosphere::before,
+.partner-atmosphere::after {
+  content: "";
+  position: absolute;
+  width: 130vmax;
+  aspect-ratio: 1;
+  top: 24%;
+  left: 24%;
+  background: radial-gradient(
+    closest-side,
+    var(--partner-green),
+    #8cd9a680 40%,
+    transparent
+  );
+  translate: -50% -50%;
+  animation: partner-drift 28s linear infinite;
+  --drift-x: 27vw;
+  --drift-y: 18vh;
+}
+
+.partner-atmosphere::after {
+  width: 110.5vmax;
+  top: 76%;
+  left: 76%;
+  --drift-x: -24vw;
+  --drift-y: -18vh;
+}
+
+@keyframes partner-drift {
+  from,
+  to {
+    transform: translateX(var(--drift-x));
+  }
+  12.5% {
+    transform: translate(
+      calc(var(--drift-x) * 0.707),
+      calc(var(--drift-y) * 0.707)
+    );
+  }
+  25% {
+    transform: translateY(var(--drift-y));
+  }
+  37.5% {
+    transform: translate(
+      calc(var(--drift-x) * -0.707),
+      calc(var(--drift-y) * 0.707)
+    );
+  }
+  50% {
+    transform: translateX(calc(var(--drift-x) * -1));
+  }
+  62.5% {
+    transform: translate(
+      calc(var(--drift-x) * -0.707),
+      calc(var(--drift-y) * -0.707)
+    );
+  }
+  75% {
+    transform: translateY(calc(var(--drift-y) * -1));
+  }
+  87.5% {
+    transform: translate(
+      calc(var(--drift-x) * 0.707),
+      calc(var(--drift-y) * -0.707)
+    );
+  }
+}
+
+.partner-theme :is(h1, h2, h3) {
+  font-family: var(--partner-font);
+  font-weight: 560;
+  letter-spacing: -0.054em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.partner-theme :is(p, small) {
+  color: var(--partner-body);
+}
+
+.partner-theme :focus-visible {
+  outline: 3px solid var(--partner-accent-text);
+  outline-offset: 3px;
+}
+
+.partner-glass {
+  background: var(--partner-surface);
+  border: 1px solid var(--partner-rim);
+  border-radius: var(--partner-radius);
+  box-shadow: var(--partner-shadow);
+}
+
+.partner-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(89%, 1280px);
+  min-height: 64px;
+  margin: clamp(12px, 2vw, 28px) auto 0;
+  padding: 7px 12px 7px clamp(12px, 1.6vw, 24px);
+  border-radius: 999px;
+  backdrop-filter: blur(18px);
+}
+
+.partner-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 clamp(20px, 2.15vw, 29px)/1.05 var(--partner-font);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.partner-wordmark img {
+  flex: none;
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+}
+
+.partner-wordmark strong {
+  font-weight: 620;
+}
+
+.partner-welcome {
+  background:
+    radial-gradient(ellipse at 50% 40%, #bfe8c8, transparent 78%),
+    var(--partner-inset);
+  color: var(--partner-ink);
+}
+
+.partner-theme .partner-primary {
+  background: var(--partner-action);
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+.partner-theme .partner-primary:not(:disabled):hover {
+  background: var(--partner-green);
+  color: var(--partner-ink);
+}
+
+@property --partner-edge {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes partner-edge-turn {
+  to {
+    --partner-edge: 360deg;
+  }
+}
+
+.partner-ring {
+  position: relative;
+}
+
+.partner-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--partner-edge, 0deg),
+    var(--partner-green) 0% 33%,
+    var(--partner-orange) 45% 53%,
+    var(--partner-blue) 65% 88%,
+    var(--partner-green)
+  );
+  mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: exclude;
+  animation: partner-edge-turn 18s linear infinite;
+}
+
+@media (max-width: 700px) {
+  .partner-brand-bar {
+    width: calc(100% - 32px);
+    min-height: 54px;
+  }
+
+  .partner-wordmark img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-atmosphere::before,
+  .partner-atmosphere::after,
+  .partner-ring::after {
+    animation: none;
+  }
+
+  .partner-theme :is(button, summary, input) {
+    transition: none;
+  }
+  .partner-theme button:not(:disabled):active {
+    transform: none;
+  }
+}
