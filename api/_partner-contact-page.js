@@ -16,6 +16,24 @@ module.exports = `<!doctype html>
 <label>Full name<input name="name" required maxlength="100" autocomplete="name" placeholder="First and last name"></label>
 <label>Email<input name="email" required maxlength="254" type="email" autocomplete="email" placeholder="you@organization.com"></label>
 <label>Phone <span>Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="(000) 000-0000"></label>
+<fieldset class="form-group">
+<legend>Shipping address <span>Optional</span></legend>
+<label class="with-checkbox"><input name="add_shipping" type="checkbox"> Add an address for product deliveries</label>
+<fieldset class="shipping-fields" hidden disabled aria-label="Product delivery address">
+<label>Recipient<input name="shipping_recipient" required maxlength="100" autocomplete="section-products shipping name"></label>
+<label>Street address<input name="shipping_line1" required maxlength="160" autocomplete="section-products shipping address-line1"></label>
+<label>Apartment, suite or unit <span>Optional</span><input name="shipping_line2" maxlength="160" autocomplete="section-products shipping address-line2"></label>
+<label>City<input name="shipping_city" required maxlength="100" autocomplete="section-products shipping address-level2"></label>
+<label>State or province <span hidden>Optional</span><input name="shipping_region" required maxlength="100" autocomplete="section-products shipping address-level1"></label>
+<label>ZIP or postal code <span hidden>Optional</span><input name="shipping_postal_code" required maxlength="24" autocomplete="section-products shipping postal-code"></label>
+<label>Country<input name="shipping_country" value="United States" required maxlength="80" autocomplete="section-products shipping country-name"></label>
+</fieldset>
+</fieldset>
+<fieldset class="form-group">
+<legend>ACH payouts <span>Optional</span></legend>
+<label class="with-checkbox"><input name="ach_requested" type="checkbox"> Set up ACH payouts</label>
+<p>Connect a U.S. bank account through Stripe after your contact is approved and you sign in.</p>
+</fieldset>
 <label hidden>Leave blank<input tabindex="-1" name="website" autocomplete="off"></label>
 <div role="alert" hidden></div>
 <noscript>Enable JavaScript to send your contact information.</noscript>

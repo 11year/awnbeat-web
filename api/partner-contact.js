@@ -35,6 +35,40 @@ function validate(data) {
       !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))
   )
     return null;
+  const { shipping_address, ach_requested = false } = data;
+  if (typeof ach_requested !== "boolean") return null;
+  result.ach_requested = ach_requested;
+  if (shipping_address != null) {
+    if (typeof shipping_address !== "object" || Array.isArray(shipping_address))
+      return null;
+    const address = {};
+    for (const [key, limit] of Object.entries({
+      recipient: 100,
+      line1: 160,
+      line2: 160,
+      city: 100,
+      region: 100,
+      postal_code: 24,
+      country: 80,
+    })) {
+      const value = shipping_address[key] ?? "";
+      if (
+        typeof value !== "string" ||
+        value.length > limit ||
+        /[\p{C}\p{Zl}\p{Zp}]/u.test(value)
+      )
+        return null;
+      address[key] = value.trim().replace(/\p{Zs}/gu, " ");
+    }
+    if (!address.recipient || !address.line1 || !address.city || !address.country)
+      return null;
+    if (
+      /^(united states|us|usa)$/i.test(address.country) &&
+      (!address.region || !/^[0-9]{5}(-[0-9]{4})?$/.test(address.postal_code))
+    )
+      return null;
+    result.shipping_address = address;
+  }
   return result;
 }
 

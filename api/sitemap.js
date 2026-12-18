@@ -20,7 +20,6 @@ module.exports = async function handler(req, res) {
     const events = await fetchUpcomingPublicEventsForSitemap();
     const pages = [
       urlEntry(`${SITE_ORIGIN}/`, "2026-08-20"),
-      urlEntry(`${SITE_ORIGIN}/brands/`),
       urlEntry(`${SITE_ORIGIN}/support/`),
       urlEntry(`${SITE_ORIGIN}/terms/`),
       urlEntry(`${SITE_ORIGIN}/privacy/`),

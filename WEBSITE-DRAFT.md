@@ -49,7 +49,7 @@ Paid league and tournament registration, private group deep links, some chat lin
 
 ## Awnbeat Network media
 
-The post-run hero (`brands/post-run.jpg`), Hot topic golf photo (`brands/golf-conversation.jpg`) and three sticker sheets are original AI-generated artwork. CSS positions one quadrant of `brands/stickers.png` over each hero and benefit photo. The first two tabs use mascots from `brands/benefits.png` on the frame. Hot topic uses the megaphone on the frame with a heart and sparkles inside. In “Where will you show up?” the two halves of `brands/courtside.png` align the basketball’s fingertips and the stopwatch’s palms with the photo edges. The Real experience and Hot topic frames retain their `data-slot` attributes for future animation.
+The post-run hero (`brands/post-run.jpg`), Hot topic golf photo (`brands/golf-conversation.jpg`) and three sticker sheets are original AI-generated artwork. CSS positions one quadrant of `brands/stickers.png` over each hero and benefit photo. The first two tabs use mascots from `brands/benefits.png` on the frame. Hot topic uses the megaphone on the frame with a heart and sparkles inside. The Real experience and Hot topic frames retain their `data-slot` attributes for future animation.
 
 The Hot topic image was created with the built-in imagegen tool using this prompt.
 

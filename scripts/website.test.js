@@ -436,7 +436,7 @@ test("benefits add goals and the form opens an editable, prefilled Calendly embe
       url.searchParams.get("a1"),
       [
         "Brand — Run & Fit",
-        "Campaign goals — Reach a specific audience, Get people to try my product, Build word of mouth",
+        "Campaign goals — Reach a specific audience, Create an in-person brand experience, Build word of mouth",
         "Budget range — Under $500",
       ].join("\n"),
     );
@@ -475,9 +475,18 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
   assert.match(page, /<h2>A World of Opportunity Offline<\/h2>/);
   assert.match(page, /id="recommendations"[^]*?src="\/brands\/golf-conversation.jpg"/);
-  assert.match(page, /id="why"[^]*?neighborhood/);
+  const process = page.match(/<section id="why"[^]*?<\/section>/)[0];
+  assert.match(process, /How an Awnbeat campaign works/);
+  assert.deepEqual(
+    [...process.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, title]) => title),
+    ["Set the brief", "Rank communities", "Match with hosts", "Launch the campaign", "Review the report"],
+  );
   assert.doesNotMatch(page, /\bTexas\b/i);
-  assert.match(page, /connects your brand with local groups through grassroots campaigns/i);
+  const hero = page.match(/<div class="hero-copy">([^]*?)<\/div>/)[1];
+  assert.match(
+    hero,
+    /Awnbeat combines <span class="hero-emphasis">AI-powered advertising intelligence with hands-on campaign execution<\/span>\./,
+  );
   // Sponsorships appear only as a point of comparison in the example budget.
   assert.doesNotMatch(page.replace(/<section id="advantage"[^]*?<\/section>/, "") + planner, /sponsor/i);
   assert.doesNotMatch(
@@ -486,9 +495,9 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   );
 });
 
-test("Brands separates cited survey findings from the example campaign before the local markets section", () => {
+test("Brands separates cited survey findings from the example campaign before the campaign process", () => {
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
-  assert.match(page, /id="examples"[^]*id="research"[^]*id="advantage"[^]*id="why"[^]*Where will you show up/);
+  assert.match(page, /id="examples"[^]*id="research"[^]*id="advantage"[^]*id="why"[^]*How an Awnbeat campaign works/);
   const research = page.match(/<section id="research"[^]*?<\/section>/)[0];
   const findings = [...research.matchAll(/<li>[^]*?<strong>(\d+%)[^]*?href="([^"]+)"[^]*?<\/li>/g)];
   assert.deepEqual(findings.map(([, percent, url]) => [percent, new URL(url).hash]), [
@@ -527,7 +536,7 @@ test("the Brands page uses a single scheduling path and loads the calendar only 
   for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(ids.includes(id), "Missing section " + id);
   }
-  const actions = Array.from(page.matchAll(/<a class="cta" href="([^"]+)"/g), (m) => m[1]);
+  const actions = Array.from(page.matchAll(/<a class="cta(?: [^"]*)?" href="([^"]+)"/g), (m) => m[1]);
   assert.ok(actions.length > 0);
   assert.ok(actions.every((href) => href === "#contact"));
   for (const field of ["brand", "fullName", "email", "budget"]) {

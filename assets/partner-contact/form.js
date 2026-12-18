@@ -1,6 +1,24 @@
 const form = document.querySelector("form");
 const button = form.querySelector("button");
 const error = form.querySelector('[role="alert"]');
+const addShipping = form.elements.add_shipping;
+const shipping = form.querySelector(".shipping-fields");
+const country = form.elements.shipping_country;
+const region = form.elements.shipping_region;
+const postal = form.elements.shipping_postal_code;
+function updateAddressFields() {
+  shipping.hidden = shipping.disabled = !addShipping.checked;
+  const us = /^(united states|us|usa)$/i.test(country.value.trim());
+  for (const input of [region, postal]) {
+    input.required = us;
+    input.labels[0].querySelector("span").hidden = us;
+  }
+  if (us) postal.pattern = "[0-9]{5}(-[0-9]{4})?";
+  else postal.removeAttribute("pattern");
+}
+addShipping.addEventListener("change", updateAddressFields);
+country.addEventListener("input", updateAddressFields);
+updateAddressFields();
 button.disabled = false;
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -24,11 +42,27 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   button.querySelector("span").textContent = "Sending…";
   try {
+    const { organization, name, email, phone, website } = data;
+    const shipping_address = addShipping.checked
+      ? Object.fromEntries(
+          Object.entries(data)
+            .filter(([key]) => key.startsWith("shipping_"))
+            .map(([key, value]) => [key.slice("shipping_".length), value]),
+        )
+      : null;
     const response = await fetch("/contact", {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        organization,
+        name,
+        email,
+        phone,
+        website,
+        shipping_address,
+        ach_requested: form.elements.ach_requested.checked,
+      }),
     });
     if (response.status === 429)
       return fail(
@@ -38,6 +72,7 @@ form.addEventListener("submit", async (event) => {
       return fail("Check the information you entered and try again.");
     if (response.status !== 204) throw new Error();
     form.reset();
+    updateAddressFields();
     form.hidden = true;
     document.querySelector("section").hidden = false;
     document.title = "Contact received · Awnbeat";

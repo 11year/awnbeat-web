@@ -103,6 +103,43 @@ input {
   border: 1px solid #dededc;
   margin-top: 8px;
 }
+.form-group,
+.shipping-fields {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.form-group {
+  border-top: 1px solid #e8e5df;
+}
+.form-group legend {
+  padding: 0 8px 0 0;
+  font-weight: 750;
+}
+.form-group legend span {
+  color: #616161;
+  font-size: 12px;
+  font-weight: 400;
+}
+.with-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.with-checkbox input {
+  flex: 0 0 auto;
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: #fa9959;
+}
+.shipping-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
 input:focus-visible,
 button:focus-visible {
   outline: 2px solid #a84d10;
