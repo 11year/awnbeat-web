@@ -1,4 +1,4 @@
-const { createHmac } = require("node:crypto");
+const { createHmac, timingSafeEqual } = require("node:crypto");
 const page = require("./_partner-contact-page");
 const host = "partners.awnbeat.com";
 
@@ -35,40 +35,51 @@ function validate(data) {
       !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))
   )
     return null;
+  const platform = data.social_platform;
+  const url = typeof data.social_url === "string" ? data.social_url.trim() : "";
+  if (
+    !page.socialPlatforms.includes(platform) ||
+    url.length > 2048 ||
+    !/^https?:\/\/[^/?#@]+(?:[/?#]|$)/i.test(url) ||
+    /[\s\\\p{C}]/u.test(url)
+  )
+    return null;
+  const link = new URL(url);
+  if (link.username || link.password || link.port === "0") return null;
+  result.social_platform = platform;
+  result.social_url = url;
   const { shipping_address, ach_requested = false } = data;
-  if (typeof ach_requested !== "boolean") return null;
+  if (typeof ach_requested !== "boolean" || !shipping_address) return null;
   result.ach_requested = ach_requested;
-  if (shipping_address != null) {
-    if (typeof shipping_address !== "object" || Array.isArray(shipping_address))
-      return null;
-    const address = {};
-    for (const [key, limit] of Object.entries({
-      recipient: 100,
-      line1: 160,
-      line2: 160,
-      city: 100,
-      region: 100,
-      postal_code: 24,
-      country: 80,
-    })) {
-      const value = shipping_address[key] ?? "";
-      if (
-        typeof value !== "string" ||
-        value.length > limit ||
-        /[\p{C}\p{Zl}\p{Zp}]/u.test(value)
-      )
-        return null;
-      address[key] = value.trim().replace(/\p{Zs}/gu, " ");
-    }
-    if (!address.recipient || !address.line1 || !address.city || !address.country)
-      return null;
+  if (typeof shipping_address !== "object" || Array.isArray(shipping_address))
+    return null;
+  const address = {};
+  for (const [key, limit] of Object.entries({
+    recipient: 100,
+    line1: 160,
+    line2: 160,
+    city: 100,
+    region: 100,
+    postal_code: 24,
+    country: 80,
+  })) {
+    const value = shipping_address[key] ?? "";
     if (
-      /^(united states|us|usa)$/i.test(address.country) &&
-      (!address.region || !/^[0-9]{5}(-[0-9]{4})?$/.test(address.postal_code))
+      typeof value !== "string" ||
+      value.length > limit ||
+      /[\p{C}\p{Zl}\p{Zp}]/u.test(value)
     )
       return null;
-    result.shipping_address = address;
+    address[key] = value.trim().replace(/\p{Zs}/gu, " ");
   }
+  if (!address.recipient || !address.line1 || !address.city || !address.country)
+    return null;
+  if (
+    /^(united states|us|usa)$/i.test(address.country) &&
+    (!address.region || !/^[0-9]{5}(-[0-9]{4})?$/.test(address.postal_code))
+  )
+    return null;
+  result.shipping_address = address;
   return result;
 }
 
@@ -84,7 +95,7 @@ module.exports = async function handler(req, res) {
   if (req.headers.host !== host) return res.status(404).end();
   if (req.method === "GET" || req.method === "HEAD") {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    return res.status(200).end(req.method === "HEAD" ? "" : page);
+    return res.status(200).end(req.method === "HEAD" ? "" : page.gate);
   }
   if (req.method !== "POST") return res.status(405).end();
   if (req.headers.origin !== "https://" + host) return res.status(403).end();
@@ -92,8 +103,20 @@ module.exports = async function handler(req, res) {
     return res.status(415).end();
   if (Number(req.headers["content-length"]) > 8192)
     return res.status(413).end();
+  const passcode = process.env.AWN_PARTNER_PASSCODE?.trim();
+  if (!passcode) return res.status(503).end();
   let payload;
   try {
+    const supplied = req.body?.passcode;
+    if (typeof supplied !== "string") return res.status(403).end();
+    const actual = Buffer.from(supplied.trim());
+    const expected = Buffer.from(passcode);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
+      return res.status(403).end();
+    if (req.body.action === "unlock") {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.status(200).end(page.fields);
+    }
     payload = validate(req.body);
   } catch {
     return res.status(400).end();

@@ -1,12 +1,15 @@
-module.exports = `<!doctype html>
+const socialPlatforms = ["Facebook", "Instagram", "TikTok", "Meetup", "Other"];
+
+exports.socialPlatforms = socialPlatforms;
+exports.gate = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partner contact information · Awnbeat</title>
 <link rel="icon" href="/awnbeat-logo-mark.png">
 <link rel="stylesheet" href="/brands/partner-theme.css">
-<link rel="stylesheet" href="/assets/partner-contact/form.css">
-<script defer src="/assets/partner-contact/form.js"></script>
+<link rel="stylesheet" href="/assets/partner-contact/form.css?v=4">
+<script defer src="/assets/partner-contact/form.js?v=3"></script>
 </head>
 <body class="partner-theme">
 <div class="partner-atmosphere" aria-hidden="true"></div>
@@ -15,34 +18,15 @@ module.exports = `<!doctype html>
 </header>
 <main>
 <form class="partner-glass partner-ring" method="post" action="/contact">
-<h1>Partner contact information</h1>
-<label>Organization<input name="organization" required maxlength="160" autocomplete="organization" placeholder="Community or organization name"></label>
-<label>Full name<input name="name" required maxlength="100" autocomplete="name" placeholder="First and last name"></label>
-<label>Email<input name="email" required maxlength="254" type="email" autocomplete="email" placeholder="you@organization.com"></label>
-<label>Phone <span>Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="(000) 000-0000"></label>
-<fieldset class="form-group">
-<legend>Shipping address <span>Optional</span></legend>
-<label class="with-checkbox"><input name="add_shipping" type="checkbox"> Add an address for product deliveries</label>
-<fieldset class="shipping-fields" hidden disabled aria-label="Product delivery address">
-<label>Recipient<input name="shipping_recipient" required maxlength="100" autocomplete="section-products shipping name"></label>
-<label>Street address<input name="shipping_line1" required maxlength="160" autocomplete="section-products shipping address-line1"></label>
-<label>Apartment, suite or unit <span>Optional</span><input name="shipping_line2" maxlength="160" autocomplete="section-products shipping address-line2"></label>
-<label>City<input name="shipping_city" required maxlength="100" autocomplete="section-products shipping address-level2"></label>
-<label>State or province <span hidden>Optional</span><input name="shipping_region" required maxlength="100" autocomplete="section-products shipping address-level1"></label>
-<label>ZIP or postal code <span hidden>Optional</span><input name="shipping_postal_code" required maxlength="24" autocomplete="section-products shipping postal-code"></label>
-<label>Country<input name="shipping_country" value="United States" required maxlength="80" autocomplete="section-products shipping country-name"></label>
-</fieldset>
-</fieldset>
-<fieldset class="form-group">
-<legend>ACH payouts <span>Optional</span></legend>
-<label class="with-checkbox"><input name="ach_requested" type="checkbox"> Set up ACH payouts</label>
-<p>Connect a U.S. bank account through Stripe after your contact is approved and you sign in.</p>
-</fieldset>
-<label hidden>Leave blank<input tabindex="-1" name="website" autocomplete="off"></label>
+<div class="fields">
+<h1>Partner contact form</h1>
+<p>Enter the passcode you received from Awnbeat.</p>
+<label>Partner passcode<input name="passcode" type="password" required maxlength="128" autocomplete="off"></label>
+</div>
 <div role="alert" hidden></div>
 <noscript>Enable JavaScript to send your contact information.</noscript>
-<button class="partner-primary partner-ring" disabled type="submit"><span>Submit contact</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-<small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Your information stays private.</small>
+<button class="partner-primary partner-ring" disabled type="submit"><span>Open form</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg><span>Need the passcode? Contact your Awnbeat representative.</span></small>
 </form>
 <section class="partner-glass partner-ring" hidden>
 <div class="welcome partner-welcome"><h1>Awnbeat Partner Portal</h1>
@@ -54,3 +38,37 @@ module.exports = `<!doctype html>
 <p>Use the link in each proposal email to respond without signing in.</p></div>
 </section>
 </main></body></html>`;
+
+exports.fields = `<h1>Partner contact information</h1>
+<label>Organization<input name="organization" required maxlength="160" autocomplete="organization" placeholder="Community or organization name"></label>
+<label>Full name<input name="name" required maxlength="100" autocomplete="name" placeholder="First and last name"></label>
+<label>Email<input name="email" required maxlength="254" type="email" autocomplete="email" placeholder="you@organization.com"></label>
+<label>Phone <span>(Optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="(000) 000-0000"></label>
+<fieldset class="form-group">
+<legend>Social media</legend>
+<div class="social-fields">
+<label>Platform<select name="social_platform" required>
+<option value="" disabled selected>Select a platform</option>
+${socialPlatforms.map((platform) => '<option>' + platform + '</option>').join("")}
+</select></label>
+<label>Profile link<input name="social_url" type="url" required maxlength="2048" pattern="[hH][tT][tT][pP][sS]?://.+" placeholder="https://…"></label>
+</div>
+</fieldset>
+<fieldset class="form-group">
+<legend>Shipping address</legend>
+<fieldset class="shipping-fields" aria-label="Product delivery address">
+<label>Recipient<input name="shipping_recipient" required maxlength="100" autocomplete="section-products shipping name"></label>
+<label>Street address<input name="shipping_line1" required maxlength="160" autocomplete="section-products shipping address-line1"></label>
+<label>Apartment, suite or unit <span>(Optional)</span><input name="shipping_line2" maxlength="160" autocomplete="section-products shipping address-line2"></label>
+<label>City<input name="shipping_city" required maxlength="100" autocomplete="section-products shipping address-level2"></label>
+<label>State or province <span hidden>(Optional)</span><input name="shipping_region" required maxlength="100" autocomplete="section-products shipping address-level1"></label>
+<label>ZIP or postal code <span hidden>(Optional)</span><input name="shipping_postal_code" required maxlength="24" autocomplete="section-products shipping postal-code"></label>
+<label>Country<input name="shipping_country" value="United States" required maxlength="80" autocomplete="section-products shipping country-name"></label>
+</fieldset>
+</fieldset>
+<fieldset class="form-group">
+<legend>ACH payouts (Optional)</legend>
+<label class="with-checkbox"><input name="ach_requested" type="checkbox"> <strong>I agree to set up ACH payouts</strong></label>
+<p>You can submit now and set up ACH through Stripe in the partner portal after approval.</p>
+</fieldset>
+<label hidden>Leave blank<input tabindex="-1" name="website" autocomplete="off"></label>`;

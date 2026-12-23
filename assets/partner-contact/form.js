@@ -1,13 +1,13 @@
 const form = document.querySelector("form");
 const button = form.querySelector("button");
 const error = form.querySelector('[role="alert"]');
-const addShipping = form.elements.add_shipping;
-const shipping = form.querySelector(".shipping-fields");
-const country = form.elements.shipping_country;
-const region = form.elements.shipping_region;
-const postal = form.elements.shipping_postal_code;
+let passcode = "";
 function updateAddressFields() {
-  shipping.hidden = shipping.disabled = !addShipping.checked;
+  const {
+    shipping_country: country,
+    shipping_region: region,
+    shipping_postal_code: postal,
+  } = form.elements;
   const us = /^(united states|us|usa)$/i.test(country.value.trim());
   for (const input of [region, postal]) {
     input.required = us;
@@ -16,9 +16,14 @@ function updateAddressFields() {
   if (us) postal.pattern = "[0-9]{5}(-[0-9]{4})?";
   else postal.removeAttribute("pattern");
 }
-addShipping.addEventListener("change", updateAddressFields);
-country.addEventListener("input", updateAddressFields);
-updateAddressFields();
+async function send(data) {
+  return fetch("/contact", {
+    method: "POST",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
 button.disabled = false;
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -28,6 +33,38 @@ form.addEventListener("submit", async (event) => {
   function fail(message) {
     error.hidden = false;
     error.textContent = message;
+  }
+  if (!passcode) {
+    button.disabled = true;
+    button.querySelector("span").textContent = "Checking…";
+    try {
+      const response = await send({
+        action: "unlock",
+        passcode: data.passcode,
+      });
+      if (response.status === 403)
+        return fail("Check the passcode from Awnbeat and try again.");
+      if (response.status !== 200) throw new Error();
+      // Only the server's static form template is returned on successful unlock.
+      form.querySelector(".fields").innerHTML = await response.text();
+      passcode = data.passcode;
+      form.elements.shipping_country.addEventListener(
+        "input",
+        updateAddressFields,
+      );
+      updateAddressFields();
+      form.querySelector("small span").textContent =
+        "Your information stays private.";
+      form.elements.organization.focus();
+    } catch {
+      fail("Could not open the form. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.querySelector("span").textContent = passcode
+        ? "Submit contact"
+        : "Open form";
+    }
+    return;
   }
   if (!data.organization.trim() || !data.name.trim())
     return fail("Enter your organization and full name.");
@@ -43,27 +80,25 @@ form.addEventListener("submit", async (event) => {
   button.querySelector("span").textContent = "Sending…";
   try {
     const { organization, name, email, phone, website } = data;
-    const shipping_address = addShipping.checked
-      ? Object.fromEntries(
-          Object.entries(data)
-            .filter(([key]) => key.startsWith("shipping_"))
-            .map(([key, value]) => [key.slice("shipping_".length), value]),
-        )
-      : null;
-    const response = await fetch("/contact", {
-      method: "POST",
-      credentials: "omit",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        organization,
-        name,
-        email,
-        phone,
-        website,
-        shipping_address,
-        ach_requested: form.elements.ach_requested.checked,
-      }),
+    const shipping_address = Object.fromEntries(
+      Object.entries(data)
+        .filter(([key]) => key.startsWith("shipping_"))
+        .map(([key, value]) => [key.slice("shipping_".length), value]),
+    );
+    const response = await send({
+      passcode,
+      organization,
+      name,
+      email,
+      phone,
+      website,
+      social_platform: data.social_platform,
+      social_url: data.social_url,
+      shipping_address,
+      ach_requested: form.elements.ach_requested.checked,
     });
+    if (response.status === 403)
+      return fail("Refresh this page and enter the current partner passcode.");
     if (response.status === 429)
       return fail(
         "Too many submissions. Please wait 15 minutes before trying again.",
@@ -71,6 +106,7 @@ form.addEventListener("submit", async (event) => {
     if (response.status === 400)
       return fail("Check the information you entered and try again.");
     if (response.status !== 204) throw new Error();
+    passcode = "";
     form.reset();
     updateAddressFields();
     form.hidden = true;

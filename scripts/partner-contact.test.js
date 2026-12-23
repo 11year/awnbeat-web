@@ -1,0 +1,106 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const handler = require("../api/partner-contact");
+
+async function request(body) {
+  const headers = {
+    host: "partners.awnbeat.com",
+    origin: "https://partners.awnbeat.com",
+    "content-type": "application/json",
+    "x-real-ip": "127.0.0.1",
+  };
+  const response = {
+    setHeader() {},
+    status(code) {
+      this.code = code;
+      return this;
+    },
+    end(html) {
+      this.html = html;
+    },
+  };
+  await handler({ method: body ? "POST" : "GET", headers, body }, response);
+  return response;
+}
+
+test("only authorized contacts with social profiles and shipping reach the inbox", async (t) => {
+  const passcode = "shared-test-passcode";
+  const contact = {
+    passcode,
+    website: "",
+    organization: "Test Club",
+    name: "Test Host",
+    email: "test@example.org",
+    social_platform: "Instagram",
+    social_url: "https://www.instagram.com/exampleclub/",
+    shipping_address: {
+      recipient: "Test Host",
+      line1: "100 Test Way",
+      city: "Dallas",
+      region: "TX",
+      postal_code: "75201",
+      country: "US",
+    },
+    ach_requested: true,
+  };
+  const queue = t.mock.method(globalThis, "fetch", async () =>
+    Response.json(true),
+  );
+  process.env.AWN_PARTNER_INTAKE = JSON.stringify({
+    ref: "a".repeat(20),
+    key: "test-key",
+    public: "test-public",
+  });
+  delete process.env.AWN_PARTNER_PASSCODE;
+  assert.equal((await request(contact)).code, 503);
+  process.env.AWN_PARTNER_PASSCODE = passcode;
+  const gate = await request();
+  assert.match(gate.html, /Partner passcode/);
+  assert.doesNotMatch(
+    gate.html,
+    /shipping_recipient|ach_requested|shared-test-passcode/,
+  );
+  for (const invalid of [null, undefined, "", "wrong", 123]) {
+    assert.equal(
+      (await request({ action: "unlock", passcode: invalid })).code,
+      403,
+    );
+    assert.equal((await request({ ...contact, passcode: invalid })).code, 403);
+  }
+  const fields = await request({ action: "unlock", passcode });
+  assert.equal(fields.code, 200);
+  assert.match(fields.html, /name="ach_requested" type="checkbox">/);
+  assert.match(fields.html, /name="shipping_recipient" required/);
+  assert.match(fields.html, /name="social_platform" required/);
+  assert.match(fields.html, /name="social_url" type="url" required/);
+  assert.doesNotMatch(fields.html, /add_shipping|shared-test-passcode/);
+  for (const bad of [
+    { social_platform: "" },
+    { social_platform: "Unknown" },
+    { social_url: undefined },
+    { social_url: "https:///" },
+    { social_url: "javascript:alert(1)" },
+    { shipping_address: null },
+    { shipping_address: { ...contact.shipping_address, city: "  " } },
+    { shipping_address: { ...contact.shipping_address, postal_code: "1" } },
+    { ach_requested: null },
+    { ach_requested: "true" },
+  ]) {
+    assert.equal((await request({ ...contact, ...bad })).code, 400);
+  }
+  assert.equal(queue.mock.callCount(), 0);
+  assert.equal((await request(contact)).code, 204);
+  assert.equal(queue.mock.callCount(), 1);
+  const options = queue.mock.calls[0].arguments[1];
+  assert.ok(!JSON.stringify(options).includes(passcode));
+  const { payload } = JSON.parse(options.body);
+  assert.equal(payload.social_platform, contact.social_platform);
+  assert.equal(payload.social_url, contact.social_url);
+  assert.equal(payload.ach_requested, true);
+  assert.equal(payload.shipping_address.city, "Dallas");
+  for (const ach_requested of [false, undefined]) {
+    assert.equal((await request({ ...contact, ach_requested })).code, 204);
+    const deferred = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);
+    assert.equal(deferred.payload.ach_requested, false);
+  }
+});
