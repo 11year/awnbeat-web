@@ -77,6 +77,9 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   for (const bad of [
     { social_platform: "" },
     { social_platform: "Unknown" },
+    { social_handle: "" },
+    { social_handle: "https://www.instagram.com/exampleclub/" },
+    { social_platform: "Facebook", social_handle: "@exampleclub" },
     { social_url: undefined },
     { social_url: "https:///" },
     { social_url: "javascript:alert(1)" },
@@ -98,6 +101,14 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal(payload.social_url, contact.social_url);
   assert.equal(payload.ach_requested, true);
   assert.equal(payload.shipping_address.city, "Dallas");
+  for (const [social_platform, social_handle, url] of [
+    ["Instagram", "@exampleclub", "https://www.instagram.com/exampleclub/"],
+    ["TikTok", "example.club", "https://www.tiktok.com/@example.club"],
+  ]) {
+    assert.equal((await request({ ...contact, social_platform, social_handle, social_url: undefined })).code, 204);
+    const { payload: saved } = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);
+    assert.equal(saved.social_url, url);
+  }
   for (const ach_requested of [false, undefined]) {
     assert.equal((await request({ ...contact, ach_requested })).code, 204);
     const deferred = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);

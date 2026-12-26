@@ -16,6 +16,20 @@ function updateAddressFields() {
   if (us) postal.pattern = "[0-9]{5}(-[0-9]{4})?";
   else postal.removeAttribute("pattern");
 }
+function updateSocialField() {
+  const platform = form.elements.social_platform.value;
+  const usesHandle = platform === "Instagram" || platform === "TikTok";
+  const input = document.getElementById("social-profile");
+  input.value = "";
+  input.labels[0].textContent = usesHandle ? `${platform} @ handle` : "Profile link";
+  input.name = usesHandle ? "social_handle" : "social_url";
+  input.type = usesHandle ? "text" : "url";
+  input.placeholder = usesHandle ? "@yourcommunity" : "https://…";
+  input.maxLength = usesHandle ? 31 : 2048;
+  input.pattern = usesHandle
+    ? "@?[A-Za-z0-9_][A-Za-z0-9._]{0,29}"
+    : "[hH][tT][tT][pP][sS]?://.+";
+}
 async function send(data) {
   return fetch("/contact", {
     method: "POST",
@@ -53,6 +67,7 @@ form.addEventListener("submit", async (event) => {
         updateAddressFields,
       );
       updateAddressFields();
+      form.elements.social_platform.addEventListener("change", updateSocialField);
       form.querySelector("small span").textContent =
         "Your information stays private.";
       form.elements.organization.focus();
@@ -93,6 +108,7 @@ form.addEventListener("submit", async (event) => {
       phone,
       website,
       social_platform: data.social_platform,
+      social_handle: data.social_handle,
       social_url: data.social_url,
       shipping_address,
       ach_requested: form.elements.ach_requested.checked,

@@ -9,7 +9,7 @@ exports.gate = `<!doctype html>
 <link rel="icon" href="/awnbeat-logo-mark.png">
 <link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/assets/partner-contact/form.css?v=4">
-<script defer src="/assets/partner-contact/form.js?v=3"></script>
+<script defer src="/assets/partner-contact/form.js?v=4"></script>
 </head>
 <body class="partner-theme">
 <div class="partner-atmosphere" aria-hidden="true"></div>
@@ -51,7 +51,10 @@ exports.fields = `<h1>Partner contact information</h1>
 <option value="" disabled selected>Select a platform</option>
 ${socialPlatforms.map((platform) => '<option>' + platform + '</option>').join("")}
 </select></label>
-<label>Profile link<input name="social_url" type="url" required maxlength="2048" pattern="[hH][tT][tT][pP][sS]?://.+" placeholder="https://…"></label>
+<div>
+<label for="social-profile">Profile link</label>
+<input id="social-profile" name="social_url" type="url" required maxlength="2048" pattern="[hH][tT][tT][pP][sS]?://.+" placeholder="https://…" autocapitalize="none" spellcheck="false">
+</div>
 </div>
 </fieldset>
 <fieldset class="form-group">

@@ -36,9 +36,18 @@ function validate(data) {
   )
     return null;
   const platform = data.social_platform;
-  const url = typeof data.social_url === "string" ? data.social_url.trim() : "";
+  if (!page.socialPlatforms.includes(platform)) return null;
+  let url = typeof data.social_url === "string" ? data.social_url.trim() : "";
+  if (data.social_handle !== undefined) {
+    const handle = typeof data.social_handle === "string"
+      ? data.social_handle.trim().replace(/^@/, "")
+      : "";
+    if (!/^[A-Za-z0-9_][A-Za-z0-9._]{0,29}$/.test(handle)) return null;
+    if (platform === "Instagram") url = `https://www.instagram.com/${handle}/`;
+    else if (platform === "TikTok") url = `https://www.tiktok.com/@${handle}`;
+    else return null;
+  }
   if (
-    !page.socialPlatforms.includes(platform) ||
     url.length > 2048 ||
     !/^https?:\/\/[^/?#@]+(?:[/?#]|$)/i.test(url) ||
     /[\s\\\p{C}]/u.test(url)
