@@ -33,6 +33,13 @@ test("only authorized contacts with social profiles and shipping reach the inbox
     email: "test@example.org",
     social_platform: "Instagram",
     social_url: "https://www.instagram.com/exampleclub/",
+    group_information: {
+      average_group_size: 24,
+      active_members: 50,
+      activities: "Cycling",
+      location: "Dallas",
+      meetup_frequency: "Weekly",
+    },
     shipping_address: {
       recipient: "Test Host",
       line1: "100 Test Way",
@@ -71,6 +78,7 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal(fields.code, 200);
   assert.match(fields.html, /name="ach_requested" type="checkbox">/);
   assert.match(fields.html, /name="shipping_recipient" required/);
+  assert.match(fields.html, /name="average_group_size" type="number" required/);
   assert.match(fields.html, /name="social_platform" required/);
   assert.match(fields.html, /name="social_url" type="url" required/);
   assert.doesNotMatch(fields.html, /add_shipping|shared-test-passcode/);
@@ -83,6 +91,12 @@ test("only authorized contacts with social profiles and shipping reach the inbox
     { social_url: undefined },
     { social_url: "https:///" },
     { social_url: "javascript:alert(1)" },
+    { group_information: null },
+    { group_information: { average_group_size: 0 } },
+    { group_information: { average_group_size: 10.5 } },
+    { group_information: { average_group_size: "20" } },
+    { group_information: { average_group_size: 20, active_members: -1 } },
+    { group_information: { average_group_size: 20, activities: "x".repeat(161) } },
     { shipping_address: null },
     { shipping_address: { ...contact.shipping_address, city: "  " } },
     { shipping_address: { ...contact.shipping_address, postal_code: "1" } },
@@ -101,6 +115,7 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal(payload.social_url, contact.social_url);
   assert.equal(payload.ach_requested, true);
   assert.equal(payload.shipping_address.city, "Dallas");
+  assert.deepEqual(payload.group_information, contact.group_information);
   for (const [social_platform, social_handle, url] of [
     ["Instagram", "@exampleclub", "https://www.instagram.com/exampleclub/"],
     ["TikTok", "example.club", "https://www.tiktok.com/@example.club"],

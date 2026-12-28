@@ -2,6 +2,32 @@ const { createHmac, timingSafeEqual } = require("node:crypto");
 const page = require("./_partner-contact-page");
 const host = "partners.awnbeat.com";
 
+function groupInformation(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const { average_group_size, active_members = null } = data;
+  const validCount = (value) =>
+    Number.isInteger(value) && value >= 1 && value <= 1000000;
+  if (!validCount(average_group_size) || (active_members !== null && !validCount(active_members)))
+    return null;
+
+  const group = { average_group_size, active_members };
+  for (const [key, limit] of Object.entries({
+    activities: 160,
+    location: 120,
+    meetup_frequency: 80,
+  })) {
+    const value = data[key] === undefined ? "" : data[key];
+    if (
+      typeof value !== "string" ||
+      value.length > limit ||
+      /[\p{C}\p{Zl}\p{Zp}]/u.test(value)
+    )
+      return null;
+    group[key] = value.trim().replace(/\p{Zs}/gu, " ");
+  }
+  return group;
+}
+
 function validate(data) {
   if (!data || typeof data !== "object" || data.website !== "") return null;
   const fields = {
@@ -89,6 +115,9 @@ function validate(data) {
   )
     return null;
   result.shipping_address = address;
+  const group = groupInformation(data.group_information);
+  if (!group) return null;
+  result.group_information = group;
   return result;
 }
 
