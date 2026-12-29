@@ -491,6 +491,12 @@ test("brand questions follow the intake form and explain geography and costs", (
   assert.doesNotMatch(faq, /checkbox|<output|How will I know|shipping|cities or neighborhoods/);
 });
 
+test("marketing uses the shared animated backdrop across the whole page", () => {
+  const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  assert.ok(page.includes('href="/assets/home/cards.css"'));
+  assert.match(page, /<body class="awn-atmosphere">\s*<div class="atmosphere-field" aria-hidden="true"><\/div>/);
+});
+
 test("Awnbeat Network highlights offline opportunities in local communities", () => {
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
   const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
@@ -500,7 +506,13 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   assert.match(process, /How an Awnbeat campaign works/);
   assert.deepEqual(
     [...process.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, title]) => title),
-    ["Set the brief", "Rank communities", "Match with hosts", "Launch the campaign", "Review the report"],
+    [
+      "You share your campaign plans",
+      "We match you with local groups",
+      "We send campaign offers",
+      "Hosts launch your campaign",
+      "You get an in-depth report",
+    ],
   );
   assert.doesNotMatch(page, /\bTexas\b/i);
   const hero = page.match(/<section class="hero wrap">([^]*?)<\/section>/)[1];
@@ -508,17 +520,18 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   assert.match(hero, /Awnbeat Network connects your brand with local sports and fitness communities/);
   assert.doesNotMatch(hero, /<ul|Communities you can reach with Awnbeat/);
   assert.match(hero, /href="#contact">Request a call/);
-  assert.match(process, /use AI to rank groups/);
-  assert.doesNotMatch(page + planner, /sponsor/i);
+  assert.match(process, /proprietary machine learning algorithm/);
+  assert.doesNotMatch(page, /\bAI\b|artificial intelligence/i);
+  assert.doesNotMatch(page.replace(/<section id="advantage"[^]*?<\/section>/, "") + planner, /sponsor/i);
   assert.doesNotMatch(
     page + planner,
     /same club|one club|first season|Dallas.?(Fort Worth)?|DFW|after the first hello|campaign type/i,
   );
 });
 
-test("Campaign process follows the cited survey findings directly", () => {
+test("The budget example follows industry research and precedes the campaign process", () => {
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
-  assert.doesNotMatch(page, /id="advantage"|Example campaign|Plan a product launch/);
+  assert.doesNotMatch(page, /launch-photo|Sports drink launch|Plan a product launch/);
   const research = page.match(/<section id="research"[^]*?<\/section>/)[0];
   const findings = [...research.matchAll(/<li>[^]*?<strong>(\d+%)[^]*?href="([^"]+)"[^]*?<\/li>/g)];
   assert.deepEqual(findings.map(([, percent, url]) => [percent, new URL(url).hash]), [
@@ -528,7 +541,30 @@ test("Campaign process follows the cited survey findings directly", () => {
   assert.match(research, /more inclined to buy/);
   assert.doesNotMatch(research, /\bdecal\b/);
   assert.match(research, /Industry research/);
-  assert.ok(page.slice(page.indexOf(research) + research.length).trimStart().startsWith('<section id="why"'));
+  const afterResearch = page.slice(page.indexOf(research) + research.length).trimStart();
+  const example = afterResearch.match(/^<section id="advantage"[^]*?<\/section>/)[0];
+  assert.ok(afterResearch.slice(example.length).trimStart().startsWith('<section id="why"'));
+  assert.match(example, /How far could \$5,000 go\?/);
+  assert.match(example, /Make your marketing budget go further/);
+  assert.match(example, /href="#contact">\s*Request a call/);
+  const counts = [...example.matchAll(/<strong>(\d+) events<\/strong>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(counts, [20, 2]);
+  const [community, traditional] = counts;
+  const comparison = example.match(/<div class="comparison">[^]*?<\/div>/)[0];
+  assert.ok(comparison.includes(community / traditional + "×</strong> As many activation opportunities"));
+  assert.ok(comparison.includes((1 - traditional / community) * 100 + "%</strong> lower cost per event"));
+  const budget = example.match(/<figure class="budget">[^]*?<\/figure>/)[0];
+  assert.match(budget, /<p>Awnbeat Network<\/p>\s*<strong>20 events<\/strong>/);
+  const targets = budget.match(/<div class="campaign-targets">[^]*?<\/div>/)[0];
+  assert.match(targets, /Illustrative campaign targets/);
+  assert.deepEqual([...targets.matchAll(/<li><strong>(\d+\+)<\/strong> <span>([^<]+)<\/span><\/li>/g)].map(
+    ([, count, label]) => [count, label],
+  ), [
+    ["20+", "Community partnerships"],
+    ["100+", "Brand touchpoints"],
+    ["20+", "Community audiences"],
+  ]);
+  assert.match(budget, /<\/ul>\s*<\/div>\s*<\/figure>$/);
 });
 
 test("the Brands page uses a single scheduling path and loads the calendar only on submission", () => {

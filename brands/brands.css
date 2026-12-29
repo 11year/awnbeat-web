@@ -13,7 +13,7 @@
   --line: #e5e6e9;
   --space: clamp(64px, 6.5vw, 92px);
   color: var(--ink);
-  background: #fafafa;
+  background: #fdf6e3;
   font: 450 17px/1.55 "Montserrat", system-ui, sans-serif;
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
@@ -22,11 +22,15 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; }
-body {
-  background:
-    linear-gradient(transparent 240px, #fafafa 530px),
-    linear-gradient(90deg, white, #edf2f9 21%, #e3ebf6 50%, #edf2f9 79%, white)
-    top center / 100% 530px no-repeat;
+/* Keep the shared animated backdrop in light mode on every device. */
+@media (prefers-color-scheme: dark) {
+  .awn-atmosphere { background-color: inherit; }
+  .awn-atmosphere::before { opacity: 1; }
+  .atmosphere-field {
+    --field: var(--green);
+    --second-field: var(--green);
+    background: none;
+  }
 }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -156,6 +160,220 @@ h1 {
 .findings p { margin: 16px auto 24px; max-width: 32ch; text-wrap: balance; }
 .findings a { margin-top: auto; font-size: 14px; color: #555a62; text-decoration: underline; text-underline-offset: 3px; }
 .findings a:hover { color: black; }
+/* Keep the original campaign comparison palette local to this section. */
+#advantage {
+  --ink: #18211c;
+  --body: #425047;
+  --accent-text: #276143;
+  --line: #182b2029;
+  --rim: #ffffffbf;
+  --radius: clamp(20px, 2vw, 28px);
+  --inner-radius: calc(var(--radius) - 8px);
+  --inset: #ffffff96;
+  width: 100%;
+  padding-inline: max(5.5%, (100% - 1280px) / 2);
+  border-top: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.52;
+  letter-spacing: -0.014em;
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+#advantage .eyebrow {
+  font-size: 0.8em;
+  color: var(--accent-text);
+  font-weight: 720;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+#advantage .lead {
+  margin-top: 22px;
+  font-size: clamp(17px, 1.3vw, 20px);
+}
+#advantage h2 {
+  color: inherit;
+  font-weight: 560;
+  letter-spacing: -0.054em;
+  line-height: 1.04;
+  font-size: clamp(35px, 3.78vw, 54px);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  font-size: 16px;
+  gap: clamp(16px, 2vw, 36px);
+  margin-top: 36px;
+}
+.comparison p {
+  color: var(--ink);
+  font-weight: 550;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.comparison strong {
+  display: block;
+  color: var(--accent-text);
+  letter-spacing: -0.075em;
+  font-weight: 620;
+  line-height: 1;
+  font-size: clamp(52px, 5vw, 80px);
+  margin-bottom: 6px;
+}
+.comparison-note {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.budget {
+  background: linear-gradient(145deg, #fffffff0, #ffffff8c);
+  border: 1px solid var(--rim);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 5px #20372408, 0 10px 32px #20372413;
+  container-type: inline-size;
+  margin: 0;
+  padding: clamp(24px, 3vw, 44px);
+}
+.budget-example .cta {
+  display: flex;
+  width: fit-content;
+  min-height: 55px;
+  font-size: 17px;
+  gap: 26px;
+  margin: 20px auto 0;
+}
+.budget figcaption {
+  font-weight: 560;
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.budget p {
+  color: inherit;
+}
+.event-count {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 0 10px;
+  line-height: 1.3;
+}
+.event-count strong {
+  font-size: clamp(19px, 1.65vw, 26px);
+  letter-spacing: -0.035em;
+  font-weight: 620;
+  white-space: nowrap;
+}
+/* One segment per event, on a common 20-event scale. */
+.event-bar {
+  height: clamp(24px, 2.6vw, 42px);
+  background: var(--green);
+  mask: linear-gradient(to right, black calc(100% - 3px), transparent 0) 0 0 / 5% 100%;
+}
+.event-bar.sponsorships {
+  background: linear-gradient(to right, var(--orange) 10%, var(--line) 10%);
+}
+.campaign-targets {
+  margin-top: 26px;
+  padding: clamp(14px, 1.6vw, 22px);
+  border: 1px solid var(--rim);
+  border-radius: var(--inner-radius);
+  background: var(--inset);
+}
+.campaign-targets h3 {
+  font-weight: 560;
+  font-size: clamp(19px, 1.6vw, 24px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.campaign-targets ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  font-size: clamp(15px, 3.2cqi, 17px);
+  line-height: 1.2;
+  font-weight: 520;
+  text-wrap: balance;
+}
+.campaign-targets li + li {
+  border-left: 1px solid var(--line);
+}
+.campaign-targets li span {
+  display: block;
+  max-width: 7em;
+  margin-inline: auto;
+}
+.campaign-targets strong {
+  display: block;
+  color: var(--orange);
+  font-size: clamp(32px, 8cqi, 46px);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+@container (max-width: 330px) {
+  .campaign-targets ul {
+    grid-template-columns: 1fr;
+    margin-top: 10px;
+    text-align: left;
+  }
+  .campaign-targets li {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    align-items: center;
+    padding-block: 9px;
+  }
+  .campaign-targets li + li {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .campaign-targets li:last-child {
+    padding-bottom: 0;
+  }
+  .campaign-targets li span {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .campaign-targets strong {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 1100px) {
+  #advantage {
+    padding-inline: 4.5%;
+    font-size: 17px;
+  }
+}
+@media (max-width: 900px) {
+  #advantage {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  #advantage { padding-inline: 5.5%; }
+  #advantage h2 {
+    font-size: clamp(35px, 9.3vw, 44px);
+  }
+  .comparison {
+    margin-top: 24px;
+  }
+  .budget {
+    padding: clamp(18px, 5.6vw, 32px);
+  }
+  .event-count {
+    font-size: 16px;
+  }
+  .budget-example .cta { min-height: 51px; font-size: 16px; }
+}
 .booking-actions { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 18px; font-size: 16px; }
 #why, #questions { align-items: start; grid-template-columns: 0.8fr 1.2fr; }
 .campaign-steps { list-style: none; padding: 0; }
