@@ -22,10 +22,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; }
-/* Keep the shared animated backdrop in light mode on every device. */
+/* Keep the full-page backdrop without the separate header gradient. */
+.awn-atmosphere::before { content: none; animation: none; }
 @media (prefers-color-scheme: dark) {
   .awn-atmosphere { background-color: inherit; }
-  .awn-atmosphere::before { opacity: 1; }
   .atmosphere-field {
     --field: var(--green);
     --second-field: var(--green);
