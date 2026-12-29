@@ -632,12 +632,27 @@ test("the Brands page uses a single scheduling path and loads the calendar only 
   assert.doesNotMatch(page, /<video|<iframe|Send the draft in your email app/);
 });
 
-test("the marketing domain serves the campaign page without changing the main homepage", () => {
+test("the marketing and partner domains have their own homepages", () => {
   const { rewrites } = require("../vercel.json");
   const home = rewrites.filter((rule) => rule.source === "/");
   assert.deepEqual(home, [{
     source: "/",
     has: [{ type: "host", value: "marketing.awnbeat.com" }],
     destination: "/brands/index.html",
+  }, {
+    source: "/",
+    has: [{ type: "host", value: "partners.awnbeat.com" }],
+    destination: "/partners/index.html",
   }]);
+  assert.ok(rewrites.some(({ source, has, destination }) => source === "/contact" &&
+    has?.some(({ type, value }) => type === "host" && value === "partners.awnbeat.com") &&
+    destination === "/api/partner-contact"));
+});
+
+test("the partner homepage gives new organizers and invitees separate entry points", () => {
+  const page = readFileSync(require.resolve("../partners/index.html"), "utf8");
+  assert.match(page, /<link rel="canonical" href="https:\/\/partners\.awnbeat\.com\/"\s*\/>/);
+  assert.match(page, /href="mailto:jay@awnbeat\.com\?subject=Awnbeat%20Partner%20List">Email to join/);
+  assert.match(page, /href="https:\/\/partners\.awnbeat\.com\/contact">Partner contact form/);
+  assert.doesNotMatch(page, /<(?:form|iframe)\b/);
 });

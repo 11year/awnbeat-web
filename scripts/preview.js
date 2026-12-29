@@ -31,7 +31,8 @@ http
       if (file === "/ingest/static/array.js") return res.status(204).end();
       let dest = file;
       for (const route of routes) {
-        if (!route.destination.startsWith("/api/")) continue;
+        if (!route.destination.startsWith("/") ||
+          route.has?.some(({ type, value }) => type !== "host" || value !== req.headers.host)) continue;
         const match = new RegExp("^" + route.source.replace(/:(\w+)/g, "(?<$1>[\\w-]+)") + "$").exec(file);
         if (match) {
           dest = route.destination.replace(/:(\w+)/g, (_, key) => match.groups[key]);
@@ -43,11 +44,11 @@ http
         req.query = { ...Object.fromEntries(url.searchParams), ...Object.fromEntries(endpoint.searchParams) };
         return await require(".." + endpoint.pathname)(req, res);
       }
-      const src = file.endsWith("/") ? file + "index.html" : file;
+      const src = dest.endsWith("/") ? dest + "index.html" : dest;
       const type = mime[src.split(".").pop()];
       if (
         !type ||
-        !/^\/(?:(?:assets|fonts|about|brands|auth|privacy|terms|support|dallas)\/[\w./-]+[\w.-]*|[\w-]+\.[\w]+)$/.test(
+        !/^\/(?:(?:assets|fonts|about|brands|partners|auth|privacy|terms|support|dallas)\/[\w./-]+[\w.-]*|[\w-]+\.[\w]+)$/.test(
           src,
         )
       )

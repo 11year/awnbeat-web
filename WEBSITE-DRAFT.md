@@ -5,6 +5,7 @@ Run `node scripts/preview.js` with Node 22.12+ from the repo root. Refresh the p
 - [Homepage](http://127.0.0.1:4180/) uses the existing Supabase project configuration. Real sign-ins, registrations, messages, posts and purchases here can affect the live service.
 - [Guest discovery](http://127.0.0.1:4180/?explore=1&city=DFW) shows the public catalog in the existing feed. Visitors can scroll and use the carousel arrows. Selecting a listing, filter, map location or member action opens sign-in. When a city has no activities, a labeled sample row appears separately from actual venues.
 - [For Brands](http://127.0.0.1:4180/brands/) presents grassroots campaigns across local sports and fitness groups. Each benefit link opens the call form. Visitors enter their business name, full name, business email, budget range, campaign density and product category. Density options are City, Region and Multi-city/region. Product category accepts suggestions or custom text. The budget is the prospect’s estimate. No packages are displayed. Choose a time loads the Awnbeat Network Discovery calendar inline. Calendly receives the name and email plus the business name, budget, density and product category in the first custom question (meeting preparation). Keep that question first if editing the event. The visitor must confirm a time in Calendly to complete the booking. The site does not save a separate lead.
+- [For Partners](http://127.0.0.1:4180/partners/) explains the Partner List for sports and fitness organizers. The partner subdomain serves this page at its root. New organizers email the partnership team, and invited organizers can use the existing passcode-protected contact form.
 - [Member preview](http://127.0.0.1:4180/?preview=1) uses sample data and browser storage. The sample pages use the same detail templates. Preview creation saves drafts on the preview profile. Payments and real account actions are excluded.
 - [Group](http://127.0.0.1:4180/sample/sample-DFW-3), [league](http://127.0.0.1:4180/sample/sample-DFW-2), [tournament](http://127.0.0.1:4180/sample/sample-DFW-4) and [event](http://127.0.0.1:4180/sample/sample-DFW-0) examples are served only by the local preview server.
 
@@ -17,6 +18,7 @@ Run `node scripts/preview.js` with Node 22.12+ from the repo root. Refresh the p
 | Shared navigation and account dialog | `assets/home/site.css` |
 | Member navigation, city, activities and horizontal lists | `assets/home/feed.css` |
 | Awnbeat Network page, FAQ, benefits and contact | `brands/index.html`, `brands/brands.css`, `brands/navigation.js`, `brands/examples.js` |
+| Partner List page | `partners/index.html`, `partners/partners.css`, `brands/partner-theme.css` |
 | Venue preview and expandable map | `assets/home/location-map.js`, `assets/home/feed.css` |
 | Home sections and schedule rules | `assets/home/feed.js` |
 | Shared event, competition, community and location previews, glass borders and animated background | `assets/home/cards.js`, `assets/home/cards.css` |

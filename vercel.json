@@ -47,6 +47,11 @@
       "destination": "/brands/index.html"
     },
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "partners.awnbeat.com" }],
+      "destination": "/partners/index.html"
+    },
+    {
       "source": "/contact",
       "has": [{ "type": "host", "value": "partners.awnbeat.com" }],
       "destination": "/api/partner-contact"
