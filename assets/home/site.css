@@ -642,12 +642,6 @@ body:has(dialog[open]) {
 #rating .line {
   gap: 4px;
 }
-.member-profile-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 8px;
-}
 .member-handle {
   display: block;
   color: var(--gray);
@@ -656,12 +650,6 @@ body:has(dialog[open]) {
 .edit-profile-handle {
   font-size: 1rem;
   text-align: center;
-}
-.member-picture {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  object-fit: cover;
 }
 .entry video {
   width: 100%;

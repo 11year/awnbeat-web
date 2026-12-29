@@ -178,6 +178,20 @@ export async function schedule(client) {
   );
   return rows.map((row) => normalize(row, row.event_type === "tournament" ? "Tournaments" : "Events"));
 }
+
+export async function profileGroups(client, userId) {
+  const memberships = await pages(() => client.from("group_memberships").select("group_id")
+    .eq("user_id", userId).eq("status", "active").order("group_id"));
+  const ids = [...new Set(memberships.map(row => row.group_id))];
+  const groups = [];
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    groups.push(...await pages(() => client.from("groups")
+      .select("id,name,city,type,category,tags,photo_url,cover_photo_url")
+      .in("id", ids.slice(offset, offset + 100)).order("id")));
+  }
+  return groups.map(group => normalize(group, groupKind(group)));
+}
+
 export async function load(client, city) {
   const cities = metros[city].split("|");
   const area = metroFilter(city);

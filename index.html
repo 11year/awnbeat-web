@@ -84,6 +84,7 @@
     <link rel="stylesheet" href="/assets/home/landing.css" />
     <link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="/assets/home/feed.css" />
+    <link rel="stylesheet" href="/assets/home/profile.css" />
     <script>
       const homeParams = new URLSearchParams(location.search);
       const localPreview = ["127.0.0.1", "localhost"].includes(location.hostname) && homeParams.has("preview");
@@ -334,9 +335,11 @@
       </nav>
     </footer>
     <dialog id="panel" aria-labelledby="heading">
+      <div class="atmosphere-field profile-atmosphere" aria-hidden="true" hidden></div>
       <div class="panelhead">
         <h2 id="heading"></h2>
         <button aria-label="Close" class="dismiss">×</button>
+        <button type="button" id="profile-settings" aria-label="Settings" hidden></button>
       </div>
       <div id="inside"></div>
       <p id="feedback" role="status"></p>

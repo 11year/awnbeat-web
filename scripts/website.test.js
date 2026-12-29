@@ -244,6 +244,25 @@ test("profile dashboard includes the log, but the landing page does not", async 
   assert.doesNotMatch(readFileSync(require.resolve("../index.html"), "utf8"), /Activity log|camera capture/i);
 });
 
+test("the Explore profile follows the app's section order without rendering a log", async () => {
+  const { profileContent } = await import("../assets/home/profile.js");
+  const { normalize } = await import("../assets/home/catalog.js");
+  const person = {
+    name: "Jordan Lee", bio: "<script>test</script>", followers_count: 8, following_count: 3,
+    interests: ["Tennis"], posts: [{ body: "A post that should not appear" }],
+  };
+  const listings = [
+    normalize({ id: "club", name: "Tennis club" }, "Groups"),
+    normalize({ id: "open-play", title: "Open play" }, "Events"),
+  ];
+  const profile = profileContent(person, { own: true, listings });
+  assert.match(profile, /profile-avatar[\s\S]*Followers[\s\S]*Following[\s\S]*Activities[\s\S]*profile-bio[\s\S]*Memberships[\s\S]*Edit Profile[\s\S]*Up Next/);
+  assert.match(profile, /&lt;script&gt;test&lt;\/script&gt;/);
+  assert.doesNotMatch(profile, /Activity log|A post that should not appear|<script>/i);
+  const empty = profileContent(person, { own: true, listings: [] });
+  assert.doesNotMatch(empty, /Memberships|Up Next/);
+});
+
 test("only app-owned protected references request temporary URLs", async () => {
   const { mediaUrl } = await import("../assets/home/media.js");
   const calls = [];

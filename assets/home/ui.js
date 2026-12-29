@@ -17,6 +17,7 @@ const paths = {
   bell: '<path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4Zm6 3q2 3 4 0M12 1v2"/>',
   plus: '<path d="M4 12h16M12 4v16"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 1 1 16 0"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m10 3-.6 2.3-2 .9-2.1-.9-2 3.4 1.7 1.6v2.4l-1.7 1.6 2 3.4 2.1-.9 2 .9.6 2.3h4l.6-2.3 2-.9 2.1.9 2-3.4-1.7-1.6v-2.4l1.7-1.6-2-3.4-2.1.9-2-.9L14 3Z"/>',
 };
 export const icon = (name) =>
   '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">' +
@@ -24,12 +25,19 @@ export const icon = (name) =>
   "</svg>";
 export const inside = $("#inside");
 export const feedback = (text) => ($("#feedback").textContent = text);
-export function panel(title, html) {
+export function panel(title, html, { profile = false, settings } = {}) {
+  const dialog = $("#panel");
+  const settingsButton = $("#profile-settings");
+  dialog.classList.toggle("profile-panel", profile);
+  dialog.querySelector(".profile-atmosphere").hidden = !profile;
+  settingsButton.hidden = !settings;
+  settingsButton.onclick = settings || null;
+  if (settings) settingsButton.innerHTML = icon("settings");
   $("#heading").textContent = title;
   inside.innerHTML = html;
   feedback("");
-  $("#panel").showModal();
-  $("#panel").scrollTop = 0;
+  dialog.showModal();
+  dialog.scrollTop = 0;
 }
 $(".dismiss").onclick = () => $("#panel").close();
 export async function read(query) {

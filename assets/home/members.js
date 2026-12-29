@@ -1,7 +1,7 @@
-import { previewCard } from "./cards.js";
-import { withMedia, uploadPhoto } from "./media.js";
+import { profileAvatar, profileContent } from "./profile.js";
+import { mediaUrl, withMedia, uploadPhoto } from "./media.js";
 import { $, icon, panel, inside, feedback, task, read, escape as esc, format, photo } from "./ui.js";
-import { sports, metros } from "./catalog.js";
+import { sports, metros, schedule, profileGroups } from "./catalog.js";
 
 const button = (id, label) => `<button id="${id}" class="pill outline">${label}</button>`;
 const link = (url, label) => `<a class="pill outline" href="${esc(url)}">${esc(label)}</a>`;
@@ -37,14 +37,14 @@ export function navigation(state, city, params, signIn) {
   }
   const uid = user.id;
   let revision = 0;
-  const run = async (fn) => {
+  const run = async (fn, { profile = false } = {}) => {
     const version = ++revision;
-    panel("Awnbeat", "Loading…");
+    panel(profile ? "Profile" : "Awnbeat", '<p role="status">Loading…</p>', { profile });
     try {
       await fn(() => revision === version);
     } catch (error) {
       if (version === revision)
-        panel("Unavailable", "<p>" + esc(error.message || "Couldn’t load this page.") + "</p>");
+        panel("Unavailable", "<p>" + esc(error.message || "Couldn’t load this page.") + "</p>", { profile });
     }
   };
   $("#panel").addEventListener("close", () => ++revision);
@@ -142,120 +142,140 @@ export function navigation(state, city, params, signIn) {
   }
 
   $("#profile").onclick = () => showProfile(uid);
+
+  async function ownProfileListings() {
+    if (preview) {
+      const { samples } = await import("./preview.js");
+      const nearby = samples(city.value);
+      const joined = new Set(local("joined"));
+      const plans = Object.keys(metros).flatMap(samples).filter(item => joined.has(item.id));
+      const featured = nearby.filter(item => ["Groups", "Leagues"].includes(item.kind)).slice(0, 2);
+      if (!plans.some(item => item.kind === "Events")) featured.push(nearby.find(item => item.kind === "Events"));
+      return { listings: [...new Map([...featured, ...plans].map(item => [item.id, item])).values()] };
+    }
+    const results = await Promise.allSettled([profileGroups(client, uid), schedule(client)]);
+    const [groups, plans] = results.map(({ value }) => value || []);
+    await Promise.all(groups.map(async group => { group.image = await mediaUrl(client, group.image); }));
+    return { listings: [...groups, ...plans], incomplete: results.some(result => result.status === "rejected") };
+  }
+
   function showProfile(id) {
     run(async (active) => {
-      const me = id === uid;
-      const person = preview
-        ? local("profile", { name: "Jordan Lee", city: city.value, bio: "Volleyball and weekend runs." })
-        : await read(client.from("users").select(names).eq("id", id).single());
-      const posts = preview
-        ? local("created")
-            .filter((p) => p.kind === "Profile post")
-            .concat([{ body: "First morning run with the new crew!", created_at: new Date() }])
-        : await read(
-            client
-              .from("posts")
-              .select("id,body,created_at,image_urls,likes_count,comments_count")
-              .eq("author_id", id)
-              .eq("group_feed_only", false)
-              .eq("moderation_status", "visible")
-              .order("created_at", { ascending: false })
-              .limit(50),
-          );
-      if (!preview) await Promise.all(posts.map((p) => withMedia(client, p)));
-      const following =
-        !me &&
-        (await read(
-          client.from("user_follows").select("id").eq("follower_id", uid).eq("following_id", id).maybeSingle(),
-        ));
+      const own = id === uid;
+      const [person, following, content] = await Promise.all([
+        preview
+          ? { name: "Jordan Lee", city: city.value, bio: "Volleyball and weekend runs.",
+              followers_count: 0, following_count: 0, interests: ["Volleyball", "Running"], ...local("profile", {}) }
+          : read(client.from("users")
+              .select(names + ",followers_count,following_count,interests,created_at").eq("id", id).single()),
+        !own && read(client.from("user_follows").select("id").eq("follower_id", uid).eq("following_id", id).maybeSingle()),
+        own ? ownProfileListings() : { listings: [] },
+      ]);
       if (!active()) return;
-      const joined = preview
-        ? Object.keys(metros)
-            .flatMap((await import("./preview.js")).samples)
-            .filter((i) => local("joined").includes(i.id))
-        : [];
-      if (!active()) return;
-      panel(
-        memberName(person),
-        `
-        <div class="member-profile-heading">
-          <span class="member-handle">${esc(memberHandle(person))}</span>
-          ${me ? button("edit", "Edit profile") : ""}
-        </div>
-        ${photo(person.photo_url) ? `<img class="member-picture" src="${photo(person.photo_url)}" alt="">` : ""}
-        ${person.city ? `<p>${esc(person.city)}</p>` : ""}
-        <p>${esc(person.bio)}</p>
-        <div class="line">${
-          me
-            ? button("make-post", "Create post") +
-              (preview
-                ? link("/", "Exit preview")
-                : link("/dashboard/", "Schedule & payouts") + button("account", "Account"))
-            : button("follow", following ? "Unfollow" : "Follow") + button("dm", "Message")
-        }</div>
-        ${
-          preview
-            ? `<h3>Schedule & groups</h3>${joined.map((i) => previewCard(i, { involved: true })).join("")}
-          ${local("created")
-            .filter((i) => i.title)
-            .map((i) => `<p>${esc(i.title)} · ${esc(i.kind)}</p>`)
-            .join("")}`
-            : ""
-        }
-        <h3>Activity log</h3>${
-          posts
-            .map(
-              (p) => `<article class="entry"><small>${format(p.created_at)}</small><p>${esc(p.body)}</p>
-          ${(p.image_urls || [])
-            .filter(photo)
-            .map((url) => `<img loading="lazy" src="${photo(url)}" alt="">`)
-            .join("")}${!preview ? link("/posts/" + p.id, "View post & comments") : ""}</article>`,
-            )
-            .join("") || "<p>No posts yet.</p>"
-        }`,
-      );
-      if (!me) {
-        $("#dm").onclick = () => conversation(person);
-        task($("#follow"), async () => {
-          const pair = { follower_id: uid, following_id: id };
-          await read(
-            following
-              ? client.from("user_follows").delete().match(pair)
-              : client.from("user_follows").insert(pair),
-          );
-          showProfile(id);
+
+      function render() {
+        panel(memberName(person), profileContent(person, { own, following, ...content }), {
+          profile: true, settings: own ? () => openProfileSettings(render) : undefined,
         });
-        return;
-      }
-      $("#make-post").onclick = () => compose("Profile post");
-      if (!preview)
-        $("#account").onclick = () => {
-          $("#panel").close();
-          $("#account-button").click();
-        };
-      $("#edit").onclick = () => {
-        panel(
-          "Edit profile",
-          `<form>${memberHandle(person) ? `<span class="edit-profile-handle">${esc(memberHandle(person))}</span>` : ""}
-          <label>Display name<input name="name" maxlength="50" value="${esc(person.name)}" required></label>
-          <label>City<input name="city" maxlength="70" value="${esc(person.city)}"></label>
-          ${preview ? "" : '<label>Profile photo<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>'}
-          <label>Bio<textarea name="bio" rows="3" maxlength="250">${esc(person.bio)}</textarea></label><button class="primary">Save changes</button></form>`,
-        );
-        task(inside.querySelector("form"), async (data) => {
-          if (!data.get("name").trim()) throw Error("Enter your name.");
-          if (preview) store("profile", Object.fromEntries(data));
-          else {
-            const url = await uploadPhoto(client, uid, data.get("picture"), "profiles", "profiles/" + uid);
-            data.delete("picture");
-            if (url) data.set("photo_url", url);
-            await read(
-              client.from("users").update(Object.fromEntries(data)).eq("id", uid).select("id").single(),
-            );
+        watchProfilePictures();
+        for (const button of inside.querySelectorAll("[data-profile-stat]"))
+          button.onclick = () => openProfileStat(id, person, button.dataset.profileStat, render);
+
+        const memberships = inside.querySelectorAll(".profile-membership");
+        for (const button of memberships) button.onclick = () => {
+          const open = button.getAttribute("aria-expanded") === "false";
+          for (const entry of memberships) {
+            const expanded = entry === button && open;
+            entry.setAttribute("aria-expanded", String(expanded));
+            document.getElementById(entry.getAttribute("aria-controls")).hidden = !expanded;
           }
-          showProfile(uid);
-        });
-      };
+        };
+        if (content.incomplete) $("#retry-profile").onclick = () => showProfile(id);
+
+        if (own) {
+          $("#edit").onclick = () => editProfile(person, render);
+        } else {
+          $("#dm").onclick = () => conversation(person);
+          task($("#follow"), async () => {
+            const pair = { follower_id: uid, following_id: id };
+            await read(following
+              ? client.from("user_follows").delete().match(pair) : client.from("user_follows").insert(pair));
+            showProfile(id);
+          });
+        }
+      }
+      render();
+    }, { profile: true });
+  }
+
+  function watchProfilePictures() {
+    for (const image of inside.querySelectorAll(".profile-avatar img"))
+      image.addEventListener("error", () => image.remove(), { once: true });
+  }
+
+  function profileSheet(title, html, back) {
+    panel(title, button("profile-back", "Back to profile") + html, { profile: true });
+    $("#profile-back").onclick = back;
+    $("#profile-back").focus();
+  }
+
+  function openProfileSettings(back) {
+    profileSheet("Settings", '<div class="line">' + (preview
+      ? link("/", "Exit preview")
+      : link("/dashboard/", "Schedule & payouts") + button("account", "Account")) + "</div>", back);
+    if (!preview) $("#account").onclick = () => {
+      $("#panel").close();
+      $("#account-button").click();
+    };
+  }
+
+  function openProfileStat(id, person, label, back) {
+    if (label === "Activities") {
+      const activities = person.interests || [];
+      profileSheet(label, activities.length
+        ? '<ul class="profile-activities">' + activities.map(activity => `<li>${esc(activity)}</li>`).join("") + "</ul>"
+        : "<p>No activities added.</p>", back);
+      return;
+    }
+    run(async active => {
+      const followers = label === "Followers";
+      const relation = followers ? "user_follows_follower_id_fkey" : "user_follows_following_id_fkey";
+      const column = followers ? "following_id" : "follower_id";
+      const rows = preview ? [] : await read(client.from("user_follows")
+        .select(`users!${relation}(${names})`).eq(column, id).limit(100));
+      if (!active()) return;
+      const people = rows.map(row => row.users).filter(Boolean);
+      profileSheet(label, people.length
+        ? '<div class="profile-people">' + people.map(person => `<button type="button" class="line person" data-profile-person="${esc(person.id)}">
+          ${profileAvatar(person)}<span>${esc(memberName(person))}</span>${icon("next")}</button>`).join("") + "</div>"
+        : `<p>${followers ? "No followers yet." : "No accounts followed yet."}</p>`, back);
+      watchProfilePictures();
+      for (const button of inside.querySelectorAll("[data-profile-person]"))
+        button.onclick = () => showProfile(button.dataset.profilePerson);
+    });
+  }
+
+  function editProfile(person, back) {
+    profileSheet(
+      "Edit Profile",
+      `<form>${memberHandle(person) ? `<span class="edit-profile-handle">${esc(memberHandle(person))}</span>` : ""}
+      <label>Display name<input name="name" maxlength="50" value="${esc(person.name)}" required></label>
+      <label>City<input name="city" maxlength="70" value="${esc(person.city)}"></label>
+      ${preview ? "" : '<label>Profile photo<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>'}
+      <label>Bio<textarea name="bio" rows="3" maxlength="250">${esc(person.bio)}</textarea></label>
+      <button class="primary">Save changes</button></form>`,
+      back,
+    );
+    task(inside.querySelector("form"), async (data) => {
+      if (!data.get("name").trim()) throw Error("Enter your name.");
+      if (preview) store("profile", Object.fromEntries(data));
+      else {
+        const url = await uploadPhoto(client, uid, data.get("picture"), "profiles", "profiles/" + uid);
+        data.delete("picture");
+        if (url) data.set("photo_url", url);
+        await read(client.from("users").update(Object.fromEntries(data)).eq("id", uid).select("id").single());
+      }
+      showProfile(uid);
     });
   }
   function showPost(id) {
