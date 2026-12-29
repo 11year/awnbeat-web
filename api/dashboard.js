@@ -1,5 +1,3 @@
-const { authDialog, icon } = require("../lib/detail");
-
 const paths = {
   profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -9,12 +7,12 @@ const paths = {
   menu: '<path d="M3 6h18M3 12h14M3 18h18"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
-const glyph = name => name === "calendar" ? icon(name) :
+const glyph = name =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
-const nav = () => `<nav class="side-nav" aria-label="Dashboard">
+const nav = icon => `<nav class="side-nav" aria-label="Dashboard">
   <a href="/">${glyph("menu")}Discover</a>
   <button data-action="profile" aria-current="page">${glyph("profile")}My profile</button>
-  <button data-action="schedule">${glyph("calendar")}Schedule</button>
+  <button data-action="schedule">${icon("calendar")}Schedule</button>
   <hr>
   <button data-action="host">${glyph("plus")}Create event</button>
   <button data-action="join">${glyph("link")}Join by link</button>
@@ -26,7 +24,8 @@ const close = `<button class="square close" type="button" data-close aria-label=
 const action = (name, label, symbol, style = "outline") =>
   `<button class="btn ${style}" data-action="${name}">${glyph(symbol)}${label}</button>`;
 
-module.exports = function handler(req, res) {
+module.exports = async function handler(req, res) {
+  const { authDialog, icon } = await import("../lib/detail.mjs");
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.end(`<!doctype html><html lang="en"><head>
@@ -37,8 +36,8 @@ module.exports = function handler(req, res) {
   <script defer src="/assets/vendor/supabase-2.120.0/supabase.js"></script>
   <script defer src="/assets/dashboard/dashboard.js"></script><script defer src="/assets/event-detail/auth.js"></script>
   </head><body><a class="skip" href="#main">Skip to profile</a>
-  <aside class="sidebar">${brand}${nav()}<a class="support" href="/support/">Help &amp; support</a></aside>
-  <dialog id="drawer" aria-label="Dashboard menu"><div class="drawer-head">${brand}${close}</div>${nav()}<a class="support" href="/support/">Help &amp; support</a></dialog>
+  <aside class="sidebar">${brand}${nav(icon)}<a class="support" href="/support/">Help &amp; support</a></aside>
+  <dialog id="drawer" aria-label="Dashboard menu"><div class="drawer-head">${brand}${close}</div>${nav(icon)}<a class="support" href="/support/">Help &amp; support</a></dialog>
   <div class="workspace"><header class="topbar"><button class="square" id="menu-toggle" aria-label="Open dashboard menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">${glyph("menu")}</button>
   <div><h1 id="profile-name">Your profile</h1><p id="profile-handle" hidden></p></div>
   <button class="btn outline" id="account-button" aria-haspopup="dialog">Sign in</button></header>

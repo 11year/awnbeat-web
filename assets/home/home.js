@@ -1,6 +1,6 @@
 import { $, icon, escape } from "./ui.js";
 import { mountAtmosphere } from "./atmosphere.js";
-import { samples } from "./preview.js";
+import { loadFeatured } from "./catalog.js";
 
 const params = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params.has("preview");
@@ -9,31 +9,29 @@ const accountRequested = ["auth", "profile", "messages", "post"].some((key) => p
 const city = $("#find select");
 const preferred = params.get("city") || localStorage.getItem("awn-city");
 if ([...city.options].some((o) => o.value === preferred)) city.value = preferred;
-const discoveryLinks = document.querySelectorAll(".discovery-card");
 function displayCity() {
   $("#intro-city").textContent = city.selectedOptions[0].text;
-  const examples = samples(city.value);
-  for (const link of discoveryLinks) {
-    const example = examples.find(item => item.kind === link.dataset.kind);
-    if (example) link.querySelector(".discovery-title").textContent = example.title;
-    const target = new URL(link.href);
-    target.searchParams.set("city", city.value);
-    link.href = target.href;
-  }
 }
 displayCity();
-city.onchange = () => {
+const rememberCity = () => {
   displayCity();
   localStorage.setItem("awn-city", city.value);
 };
-$("#find").onsubmit = city.onchange;
+city.onchange = rememberCity;
+$("#find").onsubmit = rememberCity;
+const discoveryStatus = $("#discovery-status");
+let startDiscovery;
 if (!preview && !explore) {
   const track = $("#discovery-track");
+  const links = [...track.querySelectorAll(".discovery-card")];
+  const controls = $(".discovery-controls");
   const previous = $(".discovery-previous");
   const next = $(".discovery-next");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const scroll = direction => {
-    const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    const [first, second] = track.querySelectorAll("li:not([hidden])");
+    if (!second) return;
+    const step = second.offsetLeft - first.offsetLeft;
     track.scrollBy({ left: direction * step, behavior: motion.matches ? "instant" : "smooth" });
   };
   const updateControls = () => {
@@ -44,7 +42,35 @@ if (!preview && !explore) {
   next.onclick = () => scroll(1);
   track.addEventListener("scroll", updateControls, { passive: true });
   new ResizeObserver(updateControls).observe(track);
-  $(".discovery-controls").hidden = false;
+  startDiscovery = client => {
+    let generation = 0;
+    async function refresh() {
+      const request = ++generation;
+      const selectedCity = city.value;
+      controls.hidden = track.hidden = true;
+      discoveryStatus.textContent = "Finding listings…";
+      const { items, incomplete } = await loadFeatured(client, selectedCity);
+      if (request !== generation) return;
+      for (const link of links) {
+        const item = items.find(listing => listing.kind === link.dataset.kind);
+        link.parentElement.hidden = !item;
+        if (!item) continue;
+        link.querySelector(".discovery-title").textContent = item.title;
+        if (item.kind === "Events") link.querySelector(".discovery-past").hidden = !item.past;
+        const params = new URLSearchParams({ explore: "1", city: selectedCity, venue: item.id });
+        link.href = item.href || "/?" + params + "#locations";
+      }
+      discoveryStatus.textContent = items.length ? "" : incomplete
+        ? "Listings couldn’t load. Try again or choose another city."
+        : "No public listings in this area yet.";
+      track.hidden = !items.length;
+      controls.hidden = items.length < 2;
+      track.scrollLeft = 0;
+      updateControls();
+    }
+    city.addEventListener("change", refresh);
+    refresh();
+  };
 
   // Repeat the strip for a seamless loop without announcing the sports twice.
   const sports = $(".sports-strip ul");
@@ -139,6 +165,8 @@ async function showFeed(user, client) {
   await start({ user, client, preview, city, carousel });
 }
 function problem() {
+  if (startDiscovery && discoveryStatus.textContent === "Finding listings…")
+    discoveryStatus.textContent = "Listings couldn’t load. Refresh the page to try again.";
   if (!explore && !preview && !accountRequested && !sessionUser) return;
 
   const alert = $("#problem");
@@ -190,6 +218,7 @@ async function init() {
     "awn-auth-ready",
     () => {
       if (!sessionUser && explore) showFeed(null, sessionClient).catch(problem);
+      if (!sessionUser && sessionClient) startDiscovery?.(sessionClient);
       const mode = params.get("auth") || ["profile", "messages", "post"].some((k) => params.has(k));
       if (!mode && !sessionUser?.user_metadata?.web_profile_setup) return;
       if (params.has("auth")) history.replaceState(null, "", "/");

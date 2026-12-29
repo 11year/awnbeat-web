@@ -1,10 +1,12 @@
-const { documentHtml } = require("../lib/detail");
-const { leaguePage, groupPage, tournamentPage } = require("../lib/competitions");
-const { detailPage } = require("../api/event");
 module.exports = async function sample(id, res) {
   const { samples } = await import("../assets/home/preview.js");
   const item = ["DFW", "Austin", "Houston", "San Antonio"].flatMap(samples).find((i) => i.id === id);
   if (!item) return res.status(404).end();
+  const [{ documentHtml }, { leaguePage, groupPage, tournamentPage }, { detailPage }] = await Promise.all([
+    import("../lib/detail.mjs"),
+    import("../lib/competitions.mjs"),
+    import("../lib/event.mjs"),
+  ]);
   const kind = item.kind.slice(0, -1).toLowerCase();
   const record = {
     ...item,

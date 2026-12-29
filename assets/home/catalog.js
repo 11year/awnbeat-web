@@ -113,6 +113,61 @@ export const eventExtras =
   ",group_id,is_free,shows_as_game,event_categories(categories(name)),background_theme,pay_what_you_can,creator:users!events_creator_id_fkey(name),event_highlights(highlights(name))";
 const listingColumns = ",listing_source,external_listing_attribution";
 
+function metroFilter(city) {
+  return metros[city].split("|").map(name => "city.ilike." + name + "*").join(",");
+}
+
+function groupKind(group, season) {
+  return season || group.type === "league" || group.category === "league" || group.tags?.includes("league")
+    ? "Leagues"
+    : "Groups";
+}
+
+export async function loadFeatured(client, city, now = new Date()) {
+  const area = metroFilter(city);
+  const date = now.toISOString();
+  const event = () => client.from("events")
+    .select("id,title,city,event_type,start_time")
+    .eq("visibility", "public").eq("status", "published").or(area);
+  const upcoming = query => query.is("completed_at", null).gte("start_time", date)
+    .order("start_time").order("id").limit(1);
+  const regular = () => event().or("event_type.is.null,event_type.neq.tournament");
+  const eventCard = async () => {
+    const next = await upcoming(regular());
+    if (next.error || next.data.length) return next;
+    const cutoff = new Date(+now - 30 * 86400000).toISOString();
+    return regular().not("public_link_slug", "is", null)
+      .gte("end_time", cutoff).lt("end_time", date).order("end_time", { ascending: false }).order("id").limit(1);
+  };
+  const [events, tournaments, groups, locations] = await Promise.allSettled([
+    eventCard(),
+    upcoming(event().eq("event_type", "tournament")),
+    pages(() => client.from("groups").select("id,name,city,type,category,tags")
+      .eq("visibility", "public").or(area).order("members_count", { ascending: false }).order("id")),
+    client.from("play_locations").select("id,name,city").or(area).order("name").order("id").limit(1),
+  ]);
+  const found = result => result.value?.data?.[0];
+  const rows = groups.value || [];
+  const featured = [
+    [found(events), "Events"],
+    [rows.find(group => groupKind(group) === "Leagues"), "Leagues"],
+    [found(tournaments), "Tournaments"],
+    [found(locations), "Locations"],
+    [rows.find(group => groupKind(group) === "Groups"), "Groups"],
+  ];
+  return {
+    items: featured.filter(([row]) => row).map(([row, kind]) => ({
+      ...normalize(row, kind),
+      past: kind === "Events" && Date.parse(row.start_time) < now,
+    })),
+    incomplete: [events, tournaments, groups, locations].some(result => result.status === "rejected" || result.value?.error),
+  };
+}
+
+export function guestListings(items) {
+  return items.map(item => item.href ? { ...item, href: null } : item);
+}
+
 export async function schedule(client) {
   const rows = await withMetadata((full) =>
     client
@@ -125,7 +180,7 @@ export async function schedule(client) {
 }
 export async function load(client, city) {
   const cities = metros[city].split("|");
-  const area = cities.map((name) => "city.ilike." + name + "*").join(",");
+  const area = metroFilter(city);
   const now = new Date().toISOString();
   const [events, groups, locations, leagues, venueInfo] = await Promise.allSettled([
     withMetadata((full) =>
@@ -188,12 +243,7 @@ export async function load(client, city) {
     ),
     ...(groups.value || []).map((g) => {
       const season = seasons.get(g.id);
-      return normalize(
-        { ...g, ...season },
-        season || g.type === "league" || g.category === "league" || g.tags?.includes("league")
-          ? "Leagues"
-          : "Groups",
-      );
+      return normalize({ ...g, ...season }, groupKind(g, season));
     }),
     ...(locations.value || []).map((l) => normalize({ ...l, ...details.get(l.id) }, "Locations")),
   ];

@@ -3,8 +3,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const vm = require("node:vm");
 const samples = require("./samples");
-const { groupPage, leaguePage, tournamentPage } = require("../lib/competitions");
-const { detailPage } = require("../api/event");
+const competitions = import("../lib/competitions.mjs");
 
 test("preview uses the real public detail layouts without account scripts", async () => {
   for (const [n, text] of [
@@ -35,7 +34,10 @@ test("preview uses the real public detail layouts without account scripts", asyn
   }
 });
 
-test("event save and planning controls follow the primary action and external CTAs use the organizer's URL", () => {
+test("event save and planning controls follow the primary action and external CTAs use the organizer's URL", async () => {
+  const [{ detailPage }, { groupPage, leaguePage, tournamentPage }] = await Promise.all([
+    import("../lib/event.mjs"), competitions,
+  ]);
   const event = { id: "event", title: "Open play", start_time: new Date(Date.now() + 86400000).toISOString() };
   const native = detailPage(event, {}, [], []);
   assert.match(native, /href="\/dashboard\/\?join=event"[^>]*>Join<\/a>[\s\S]*class="listing-controls"[\s\S]*>Save<\/span>[\s\S]*>Planned<\/span>/);
@@ -54,7 +56,8 @@ test("event save and planning controls follow the primary action and external CT
   assert.match(pages[0], /Visit Link<\/a>[\s\S]*class="listing-controls"/);
   assert.match(detailPage({ ...sourced, event_link: "javascript:alert(0)" }, {}, [], []), /class="join visit-link" type="button" disabled/);
 });
-test("untrusted community text is escaped and non-web links are discarded", () => {
+test("untrusted community text is escaped and non-web links are discarded", async () => {
+  const { groupPage } = await competitions;
   const html = groupPage(
     {
       name: "<script>",
@@ -152,7 +155,8 @@ test("Explore activities takes the chosen city straight to discovery", () => {
   assert.deepEqual([...cards.matchAll(/class="discovery-category">([^<]+)</g)].map(([, label]) => label), [
     "Events", "Leagues", "Tournaments", "Locations", "Groups",
   ]);
-  assert.equal([...cards.matchAll(/class="discovery-title">([^<]+)</g)].length, 5);
+  assert.equal([...cards.matchAll(/class="discovery-title"><\/strong>/g)].length, 5);
+  assert.equal([...cards.matchAll(/<li hidden>/g)].length, 5);
   assert.doesNotMatch(cards, /<img|decal/);
   for (const [, key, name] of html.matchAll(/aria-controls="(tour-\w+)" data-tour="(\w+)"/g)) {
     assert.ok(html.includes('id="' + key + '"'));
@@ -164,28 +168,68 @@ test("Explore activities takes the chosen city straight to discovery", () => {
     }
   }
 });
-test("guest cards prompt for sign-in without changing member links or mixing examples into the catalog", async () => {
-  const { guestListings } = await import("../assets/home/preview.js");
+test("landing cards use public catalog records and label a recent event when there is no upcoming one", async () => {
+  const { loadFeatured } = await import("../assets/home/catalog.js");
+  const pastEvent = { id: "past", title: "Past listing", start_time: "2026-12-20T15:00:00Z" };
+  const nextEvent = { id: "next", title: "Upcoming listing", start_time: "2026-12-30T15:00:00Z" };
+  let upcoming = [];
+  const client = {
+    from(table) {
+      const filters = [];
+      return new Proxy({}, {
+        get(_, key) {
+          if (key === "then") return undefined;
+          return function (...args) {
+            filters.push([key, ...args]);
+            if (key !== "limit" && key !== "range") return this;
+            const matches = (method, column, value) => filters.some(
+              ([operation, field, operand]) => operation === method && field === column && operand === value,
+            );
+            if (table !== "play_locations") assert.ok(matches("eq", "visibility", "public"));
+            if (table === "groups") return { data: [{ id: "club", name: "Listed club" }] };
+            if (table === "play_locations") return { data: [{ id: "court", name: "Listed court" }] };
+            assert.ok(matches("eq", "status", "published"));
+            if (matches("eq", "event_type", "tournament")) return { data: [] };
+            if (matches("not", "public_link_slug", "is")) return { data: [pastEvent] };
+            return { data: upcoming };
+          };
+        },
+      });
+    },
+  };
+  const now = new Date("2026-12-29T19:00:00Z");
+  const result = await loadFeatured(client, "DFW", now);
+  assert.equal(result.incomplete, false);
+  assert.deepEqual(result.items.map(({ kind, id }) => [kind, id]), [
+    ["Events", "past"], ["Locations", "court"], ["Groups", "club"],
+  ]);
+  assert.equal(result.items[0].past, true);
+  assert.equal(result.items[2].href, "/groups/club");
+  upcoming = [nextEvent];
+  const { items } = await loadFeatured(client, "DFW", now);
+  assert.equal(items[0].href, "/web/events/next");
+  assert.equal(items[0].past, false);
+});
+
+test("guest cards prompt for sign-in while displaying the same real listings", async () => {
   const { previewCard } = await import("../assets/home/cards.js");
-  const { normalize } = await import("../assets/home/catalog.js");
+  const { guestListings, normalize } = await import("../assets/home/catalog.js");
   const venue = normalize({ id: "park", name: "Park" }, "Locations");
   const event = normalize({ id: "game", title: "Pickup basketball" }, "Events");
-  const live = guestListings([event, venue], "Austin");
-  assert.deepEqual(live.examples, []);
-  assert.deepEqual(live.items.map((item) => item.id), ["game", "park"]);
-  const quiet = guestListings([venue], "Austin");
-  assert.deepEqual(quiet.items, [venue]);
-  assert.ok(quiet.examples.length && quiet.examples.every((item) => item.city === "Austin"));
-  for (const item of [...live.items, ...quiet.examples]) {
+  const live = guestListings([event, venue]);
+  assert.deepEqual(live.map((item) => item.id), ["game", "park"]);
+  assert.deepEqual(guestListings([venue]), [venue]);
+  assert.deepEqual(guestListings([]), []);
+  for (const item of live) {
     const card = previewCard(item);
     assert.match(card, /<button class="preview-open"/);
     assert.doesNotMatch(card, /href=/);
   }
   assert.match(previewCard(event), /href="\/web\/events\/game"/);
 });
-test("profile dashboard includes the log, but the landing page does not", () => {
+test("profile dashboard includes the log, but the landing page does not", async () => {
   const dashboard = require("../api/dashboard");
-  dashboard(
+  await dashboard(
     {},
     {
       setHeader() {},
@@ -282,6 +326,7 @@ test("week rules exclude full and expired events and deduplicate saved schedule 
   assert.deepEqual(weekSchedule(items, new Set(["1", "3", "4"]), [items[0]], now), items.slice(0, 1));
 });
 test("shared preview surfaces highlight only viewer involvement and escape display fields", async () => {
+  const { groupPage } = await competitions;
   const { previewCard } = await import("../assets/home/cards.js");
   const { normalize } = await import("../assets/home/catalog.js");
   const row = normalize(

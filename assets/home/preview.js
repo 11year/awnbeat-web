@@ -1,13 +1,4 @@
-// Guests use buttons for sign-in, so a card never exposes a live or local detail link.
-export function guestListings(items, metro) {
-  const withoutLink = (item) => item.href ? { ...item, href: null } : item;
-  const examples = items.some((item) => item.kind !== "Locations")
-    ? []
-    : samples(metro).filter((item) => item.kind !== "Locations").slice(0, 5).map(withoutLink);
-  return { items: items.map(withoutLink), examples };
-}
-
-// Illustrations for empty guest feeds and the local member preview.
+// Illustrations for the local member preview.
 export function samples(metro) {
   const city = metro === "DFW" ? "Dallas" : metro;
   const park = {

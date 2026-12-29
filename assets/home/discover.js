@@ -4,7 +4,7 @@ import { previewCard } from "./cards.js";
 import { setPlanned } from "./listing-plan.js";
 import { mediaUrl } from "./media.js";
 import { $, icon, panel, task, feedback, escape as esc, read, format } from "./ui.js";
-import { metros, kinds, sports, load, schedule, savedTables, savedIds, involvementIds } from "./catalog.js";
+import { metros, kinds, sports, load, guestListings, schedule, savedTables, savedIds, involvementIds } from "./catalog.js";
 import { navigation } from "./members.js";
 
 const city = $("#city"),
@@ -19,13 +19,13 @@ function details(item) {
     .filter(Boolean)
     .join(" · ");
 }
-async function locationPanel(item, { client, preview }) {
+async function locationPanel(item, { client, preview, user }) {
   const query =
     item.latitude != null && item.longitude != null
       ? item.latitude + "," + item.longitude
       : item.title + ", " + item.city + ", TX";
   const amenities = [
-    item.is_indoor ? "Indoor" : "Outdoor",
+    item.is_indoor === true ? "Indoor" : item.is_indoor === false ? "Outdoor" : "",
     item.opening_time && item.closing_time && item.opening_time + " – " + item.closing_time,
     item.has_lighting && "Lighting",
     item.requires_reservation && "Reservation required",
@@ -35,9 +35,10 @@ async function locationPanel(item, { client, preview }) {
     item.title,
     `<p>${esc(item.address || item.city)}</p><p>${esc(item.description)}</p>
     <small>${esc(amenities.join(" · ").replaceAll("_", " "))}</small>
-    <div id="rating"></div><iframe loading="lazy" title="Location map" src="https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed"></iframe>
+    ${user ? '<div id="rating"></div>' : ""}<iframe loading="lazy" title="Location map" src="https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed"></iframe>
     <a class="primary" href="https://maps.apple.com/?q=${encodeURIComponent(query)}" target="_blank" rel="noopener">Get directions</a>`,
   );
+  if (!user) return;
   const box = $("#rating");
   const key = "awn-preview-rating-" + item.id;
   const args = { p_location_id: item.id };
@@ -69,7 +70,7 @@ export async function start(ctx) {
   const { user, client, preview, carousel } = ctx;
   const guest = !user;
   const signIn = () => $("#account-button").click();
-  const demo = preview || guest ? await import("./preview.js") : null;
+  const demo = preview ? await import("./preview.js") : null;
   const params = new URLSearchParams(location.search);
   const state = { items: [], saved: new Set(), user, client, preview };
   let activity = "",
@@ -78,7 +79,6 @@ export async function start(ctx) {
     limit = 18,
     generation = 0,
     errors = [],
-    examples = [],
     upcoming = [],
     involvedIds = new Set(),
     featuredItem;
@@ -163,7 +163,7 @@ export async function start(ctx) {
       ? item.title
       : "Discover " + (item.kind === "Groups" ? "communities" : item.kind.toLowerCase()) + " in " + city.selectedOptions[0].text;
     $("#suggestion").setAttribute("aria-live", "polite");
-    const heading = examples.includes(item) ? "Sample activity" : guest ? "Around town" : "Suggested for you";
+    const heading = guest ? "Around town" : "Suggested for you";
     $("#suggestion").innerHTML = `<b>${heading}</b><h1>${esc(title)}</h1>
       <p>${esc(actual ? details(item) || item.city : "Try another activity or change your city to see more suggestions.")}</p>
       <button class="primary">${actual ? "View details" : "Browse activities"}</button>`;
@@ -282,7 +282,6 @@ export async function start(ctx) {
     const match = (item) => matches(item, activity, search.value);
     const filtered = state.items.filter((item) => (!onlySaved || state.saved.has(item.id)) && match(item));
     const rows = sections(filtered);
-    if (examples.length) rows.unshift(["Sample activities", examples]);
     const personal = weekSchedule(state.items, state.saved, upcoming).filter(match);
     if (!onlySaved && personal.length) rows.unshift(["Your Schedule", personal]);
     for (const button of filters.querySelectorAll("[data-sport]"))
@@ -361,17 +360,14 @@ export async function start(ctx) {
         }),
     );
     if (request !== generation) return;
-    // Keep illustrations separate from the map, member schedules and real listings.
-    const listings = guest ? demo.guestListings(catalog.items, city.value) : catalog;
-    state.items = listings.items;
-    examples = listings.examples || [];
+    state.items = guest ? guestListings(catalog.items) : catalog.items;
     state.saved = ids || new Set();
     errors = catalog.errors;
     upcoming = personal || [];
     involvedIds = new Set([...involvement, ...upcoming.map(item => item.id)]);
     if (!personal) errors.push("your schedule");
     if (!ids) errors.push("saved items");
-    const featured = examples.length ? examples : state.items;
+    const featured = state.items;
     const slides = kinds
       .slice(0, 4)
       .map((k) => featured.find((item) => item.kind === k))
@@ -432,4 +428,6 @@ export async function start(ctx) {
   }[location.hash];
   if (discoverySection)
     (document.querySelector(discoverySection) || $("#discover")).scrollIntoView();
+  const venue = state.items.find(item => item.kind === "Locations" && item.id === params.get("venue"));
+  if (venue) await locationPanel(venue, state);
 }

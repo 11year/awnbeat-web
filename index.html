@@ -146,27 +146,28 @@
               <div class="discovery-heading">
                 <div>
                   <h2 id="discovery-title">Explore by category</h2>
-                  <p>Example listings</p>
+                  <p id="discovery-status" role="status">Finding listings…</p>
                 </div>
                 <div class="discovery-controls" hidden>
                   <button type="button" class="discovery-previous" aria-label="Previous listing" aria-controls="discovery-track" data-icon="next" disabled></button>
                   <button type="button" class="discovery-next" aria-label="Next listing" aria-controls="discovery-track" data-icon="next"></button>
                 </div>
               </div>
-              <ul class="discovery-track" id="discovery-track" aria-label="Listing examples">
-                <li>
+              <ul class="discovery-track" id="discovery-track" aria-label="Featured listings" hidden>
+                <li hidden>
                   <a class="discovery-card" data-kind="Events" href="/?explore=1#discover">
-                    <strong class="discovery-title">Sunset Sand Volleyball</strong>
+                    <strong class="discovery-title"></strong>
                     <span class="discovery-summary">
                       <strong class="discovery-category">Events</strong>
                       <span>Find pickup games and one-time activities.</span>
+                      <span class="discovery-past" hidden>Past event</span>
                       <span class="discovery-arrow" data-icon="arrow"></span>
                     </span>
                   </a>
                 </li>
-                <li>
+                <li hidden>
                   <a class="discovery-card" data-kind="Leagues" href="/?explore=1#leagues">
-                    <strong class="discovery-title">Dallas Coed Soccer League</strong>
+                    <strong class="discovery-title"></strong>
                     <span class="discovery-summary">
                       <strong class="discovery-category">Leagues</strong>
                       <span>Play a season with a team or sign up on your own.</span>
@@ -174,9 +175,9 @@
                     </span>
                   </a>
                 </li>
-                <li>
+                <li hidden>
                   <a class="discovery-card" data-kind="Tournaments" href="/?explore=1#tournaments">
-                    <strong class="discovery-title">Pickleball Doubles Open</strong>
+                    <strong class="discovery-title"></strong>
                     <span class="discovery-summary">
                       <strong class="discovery-category">Tournaments</strong>
                       <span>Compete in a local tournament or doubles event.</span>
@@ -184,9 +185,9 @@
                     </span>
                   </a>
                 </li>
-                <li>
+                <li hidden>
                   <a class="discovery-card" data-kind="Locations" href="/?explore=1#locations">
-                    <strong class="discovery-title">Klyde Warren Park</strong>
+                    <strong class="discovery-title"></strong>
                     <span class="discovery-summary">
                       <strong class="discovery-category">Locations</strong>
                       <span>Explore courts, parks and trails on the map.</span>
@@ -194,9 +195,9 @@
                     </span>
                   </a>
                 </li>
-                <li>
+                <li hidden>
                   <a class="discovery-card" data-kind="Groups" href="/?explore=1#communities">
-                    <strong class="discovery-title">Sunrise Run Club</strong>
+                    <strong class="discovery-title"></strong>
                     <span class="discovery-summary">
                       <strong class="discovery-category">Groups</strong>
                       <span>Meet local clubs and find a crew to play with.</span>
@@ -291,8 +292,8 @@
             <div id="photos"></div>
             <div class="caption" aria-live="polite">
               <span id="kind">Events</span>
-              <h2 id="feature-title">Sunset Sand Volleyball</h2>
-              <span id="place">Dallas, TX</span>
+              <h2 id="feature-title"></h2>
+              <span id="place"></span>
             </div>
             <button id="feature-open" aria-label="View activity" hidden></button>
             <div class="controls">
