@@ -1,5 +1,6 @@
 import { $, icon, escape } from "./ui.js";
 import { mountAtmosphere } from "./atmosphere.js";
+import { samples } from "./preview.js";
 
 const params = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params.has("preview");
@@ -8,7 +9,18 @@ const accountRequested = ["auth", "profile", "messages", "post"].some((key) => p
 const city = $("#find select");
 const preferred = params.get("city") || localStorage.getItem("awn-city");
 if ([...city.options].some((o) => o.value === preferred)) city.value = preferred;
-const displayCity = () => ($("#intro-city").textContent = city.selectedOptions[0].text);
+const discoveryLinks = document.querySelectorAll(".discovery-card");
+function displayCity() {
+  $("#intro-city").textContent = city.selectedOptions[0].text;
+  const examples = samples(city.value);
+  for (const link of discoveryLinks) {
+    const example = examples.find(item => item.kind === link.dataset.kind);
+    if (example) link.querySelector(".discovery-title").textContent = example.title;
+    const target = new URL(link.href);
+    target.searchParams.set("city", city.value);
+    link.href = target.href;
+  }
+}
 displayCity();
 city.onchange = () => {
   displayCity();
@@ -16,6 +28,24 @@ city.onchange = () => {
 };
 $("#find").onsubmit = city.onchange;
 if (!preview && !explore) {
+  const track = $("#discovery-track");
+  const previous = $(".discovery-previous");
+  const next = $(".discovery-next");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const scroll = direction => {
+    const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    track.scrollBy({ left: direction * step, behavior: motion.matches ? "instant" : "smooth" });
+  };
+  const updateControls = () => {
+    previous.disabled = track.scrollLeft <= 1;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+  };
+  previous.onclick = () => scroll(-1);
+  next.onclick = () => scroll(1);
+  track.addEventListener("scroll", updateControls, { passive: true });
+  new ResizeObserver(updateControls).observe(track);
+  $(".discovery-controls").hidden = false;
+
   // Repeat the strip for a seamless loop without announcing the sports twice.
   const sports = $(".sports-strip ul");
   const repeat = sports.cloneNode(true);
@@ -140,7 +170,7 @@ async function init() {
     );
   }
   dialog.addEventListener("close", () => {
-    if (!currentUser && !explore) $(".login-link").focus({ preventScroll: true });
+    if (!currentUser && !explore) $("#find .primary").focus({ preventScroll: true });
   });
   document.addEventListener("awn-account", ({ detail: { client, user } }) => {
     sessionUser = user;

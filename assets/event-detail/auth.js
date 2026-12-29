@@ -167,35 +167,33 @@
   }
 
   // Track the actual Supabase session, including refresh and cross-tab sign-out.
-  const board = document.querySelector("#competition-board[data-event]");
-  const publicBoard = board?.innerHTML;
-  let boardSession;
-  async function updateBoard(token) {
-    if (!board || token === boardSession) return;
-    boardSession = token;
-    board.innerHTML = publicBoard;
+  const highlights = document.querySelector("#tournament-highlights[data-event]");
+  const publicHighlights = highlights?.innerHTML;
+  let highlightsSession;
+  async function updateTournamentHighlights(token) {
+    if (!highlights || token === highlightsSession) return;
+    highlightsSession = token;
+    highlights.innerHTML = publicHighlights;
     if (join) join.hidden = false;
-    document.dispatchEvent(new Event("competition-updated"));
     if (!token) return;
     try {
-      const params = new URLSearchParams({ eventId: board.dataset.event, board: "1" });
+      const params = new URLSearchParams({ eventId: highlights.dataset.event, board: "1" });
       const response = await fetch("/api/event?" + params, {
         headers: { Authorization: "Bearer " + token }, cache: "no-store", redirect: "error"
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) return;
       const content = await response.text();
-      if (token !== boardSession) return;
-      board.innerHTML = content;
+      if (token !== highlightsSession) return;
+      highlights.innerHTML = content;
       if (join) join.hidden = response.headers.get("X-Registration-Closed") === "1";
-      document.dispatchEvent(new Event("competition-updated"));
     } catch {
-      if (token === boardSession) board.textContent = "Tournament details could not be loaded. Refresh to try again.";
+      if (token === highlightsSession) highlights.innerHTML = publicHighlights;
     }
   }
 
   function publishSession() {
     document.dispatchEvent(new CustomEvent("awn-account", { detail: { client, user: session?.user || null } }));
-    updateBoard(session?.access_token);
+    updateTournamentHighlights(session?.access_token);
   }
 
   function updateSession(next) {

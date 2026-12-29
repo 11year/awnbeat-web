@@ -6,18 +6,38 @@
 }
 
 body:not(.signed) {
-  --paper: #f9f8f1;
-  --ink: #212821;
-  --body: #414841;
+  --paper: #fdf6e3;
+  --ink: #202124;
+  --body: #444548;
+  --gray: var(--body);
   --green: #8cd9a6;
+  --blue: #7acceb;
   --orange: #fa9959;
+  --rule: color-mix(in srgb, var(--ink) 21%, transparent);
+  --control-line: color-mix(in srgb, var(--ink) 48%, transparent);
   --radius: clamp(22px, 2.5vw, 40px);
   --nav: 88px;
   --font-display: "Hanken Grotesk", sans-serif;
+  isolation: isolate;
+  color-scheme: only light;
   background: var(--paper);
   font: 450 1rem/1.5 var(--font-display);
   letter-spacing: -.012em;
   -webkit-font-smoothing: antialiased;
+}
+body:not(.signed) > .atmosphere-field {
+  --field: var(--green);
+  --second-field: var(--green);
+  background: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.signed) > .atmosphere-field::before,
+  body:not(.signed) > .atmosphere-field::after {
+    transform: translateX(var(--x));
+  }
+}
+body:not(.signed) :focus-visible {
+  outline-color: var(--ink);
 }
 body:not(.signed) .wrap {
   width: min(89%, 1344px);
@@ -44,7 +64,7 @@ body:not(.signed) .skip:focus {
   top: 12px;
   left: 12px;
   padding: 12px;
-  color: #212821;
+  color: var(--ink);
 }
 body:not(.signed) .mast {
   border: 0;
@@ -63,18 +83,16 @@ body:not(.signed) .logo img {
   transform: none;
 }
 .mast .public-nav {
-  gap: clamp(22px, 2.75vw, 44px);
+  gap: clamp(8px, 1.2vw, 16px);
   font-size: 1rem;
   font-weight: 550;
 }
-.public-nav a:not(.pill),
 body:not(.signed) .bottom a {
   position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.public-nav a:not(.pill)::after,
 body:not(.signed) .bottom a::after {
   content: "";
   position: absolute;
@@ -85,23 +103,26 @@ body:not(.signed) .bottom a::after {
   transform-origin: left;
   transition: transform .2s ease-out;
 }
-.public-nav a:not(.pill):hover,
 body:not(.signed) .bottom a:hover {
   text-decoration: none;
 }
-.public-nav a:hover::after,
 body:not(.signed) .bottom a:hover::after {
   transform: scaleX(1);
 }
 .mast .public-nav .pill {
-  background: var(--ink);
-  color: white;
-  font-size: 1rem;
+  --pill-fill: var(--green);
+  background: var(--pill-fill);
+  color: var(--ink);
+  font-size: inherit;
   padding-inline: 25px;
   min-height: 46px;
+  white-space: nowrap;
+}
+.mast .public-nav .partner-link {
+  --pill-fill: var(--blue);
 }
 .mast .public-nav .pill:hover {
-  background: #364a39;
+  background: color-mix(in srgb, var(--pill-fill) 72%, white);
   transform: translateY(-1px);
 }
 
@@ -177,7 +198,7 @@ body:not(.signed) .bottom a:hover::after {
 #find .region {
   background: transparent;
   border-radius: 100px;
-  border-color: #21282152;
+  border-color: var(--control-line);
   flex: 1;
   min-width: 0;
 }
@@ -209,8 +230,7 @@ body:not(.signed) .bottom a:hover::after {
   transition: transform .2s;
 }
 #find .primary:hover {
-  background: var(--ink);
-  color: white;
+  background: color-mix(in srgb, var(--orange) 76%, white);
   transform: translateY(-1px);
 }
 #find .primary:hover svg {
@@ -220,75 +240,152 @@ body:not(.signed) .bottom a:hover::after {
   transform: scale(.985);
 }
 
-.hero-art {
-  position: relative;
+.discovery-listings {
+  min-width: 0;
   width: 100%;
-  aspect-ratio: 1.06;
-  max-height: 68svh;
-  min-height: 375px;
 }
-.shot {
-  position: absolute;
-  overflow: hidden;
-  border-radius: var(--radius);
+.discovery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 3px 12px;
 }
-.shot img {
-  display: block;
+.discovery-heading h2 {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.discovery-heading p {
+  margin-top: 3px;
+  color: var(--body);
+  font-size: .875rem;
+}
+.discovery-controls {
+  display: flex;
+  gap: 7px;
+}
+.discovery-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+}
+.discovery-controls svg,
+.discovery-arrow svg {
+  width: 19px;
+  height: 19px;
+}
+.discovery-previous svg {
+  transform: rotate(180deg);
+}
+.discovery-controls button:hover:enabled {
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+.discovery-controls button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+.discovery-track {
+  --discovery-peek: clamp(30px, 4vw, 56px);
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 3px 3px 9px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+.discovery-track li {
+  display: flex;
+  flex: 0 0 calc(100% - var(--discovery-peek));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.discovery-track li:last-child {
+  scroll-snap-align: end;
+}
+.discovery-card {
+  --tile: var(--green);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  align-items: stretch;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  min-height: clamp(150px, 18vw, 246px);
+  padding: 6px;
+  background: color-mix(in srgb, white 72%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: clamp(17px, 2vw, 28px);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .2s ease;
 }
-.sand {
-  inset: 3% 4% 10% 12%;
-  background: #bae0cf;
+.discovery-card[data-kind="Leagues"] { --tile: var(--blue); }
+.discovery-card[data-kind="Tournaments"] { --tile: var(--orange); }
+.discovery-card[data-kind="Locations"] { --tile: color-mix(in srgb, var(--blue) 55%, white); }
+.discovery-card[data-kind="Groups"] { --tile: color-mix(in srgb, var(--green) 55%, white); }
+.discovery-card:hover {
+  border-color: var(--control-line);
+  text-decoration: none;
 }
-.sand img {
-  object-position: 72% top;
+.discovery-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
-.tennis-match {
-  width: 51%;
-  height: 44%;
-  bottom: 0;
-  left: -1%;
-  border: clamp(5px, .56vw, 9px) solid var(--paper);
+.discovery-title {
+  display: grid;
+  align-items: center;
+  padding: clamp(12px, 2vw, 29px);
+  border-radius: clamp(12px, 1.6vw, 22px);
+  background: var(--tile);
+  color: var(--ink);
+  font-size: clamp(19px, 2.4vw, 35px);
+  line-height: 1.06;
+  font-weight: 650;
+  letter-spacing: -.05em;
+  text-wrap: balance;
 }
-.tennis-match img {
-  object-position: center 32%;
+.discovery-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  padding: clamp(10px, 1.6vw, 24px);
+  color: var(--body);
+  font-size: clamp(.875rem, 1.2vw, 1.125rem);
+  line-height: 1.35;
 }
-/* Use the same transparent sticker sheets and cell boundaries as For Brands. */
-.decal {
-  position: absolute;
-  pointer-events: none;
-  aspect-ratio: 1;
-  background: url(/assets/home/landing/benefits.webp) 0 0 / 300% 200% no-repeat;
-  filter: drop-shadow(0 4px 4px #18190424);
+.discovery-category {
+  color: var(--ink);
+  font-size: clamp(1rem, 1.7vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
 }
-.volleyball {
-  top: -4%;
-  right: -2%;
-  width: 24%;
-  transform: rotate(10deg);
+.discovery-arrow {
+  display: flex;
+  margin-top: 4px;
+  color: var(--ink);
+  transition: transform .2s ease;
 }
-.rays {
-  width: 14%;
-  top: -2%;
-  left: 4%;
-  background-position: 0 100%;
-  transform: rotate(-12deg);
-}
-.sneaker {
-  width: 26%;
-  bottom: -1%;
-  right: 1%;
-  background: url(/assets/home/landing/stickers.webp) 0 0 / 200% 200% no-repeat;
+.discovery-card:hover .discovery-arrow {
+  transform: translateX(3px);
 }
 .sports-strip {
-  --sticker-size: clamp(52px, 4.8vw, 72px);
+  --sticker-size: clamp(63px, 6.4vw, 94px);
   display: flex;
   align-items: center;
   min-width: 0;
   min-height: clamp(96px, 13svh, 138px);
-  border-top: 1px solid #21282129;
+  border-top: 1px solid var(--rule);
   overflow: clip;
 }
 .sports-strip ul {
@@ -338,9 +435,8 @@ body:not(.signed) .bottom a:hover::after {
 }
 
 #guide {
-  background: var(--green);
   color: var(--ink);
-  --divider: #14392547;
+  border-block: 1px solid var(--rule);
 }
 .tour {
   min-height: clamp(720px, 100svh, 980px);
@@ -349,7 +445,7 @@ body:not(.signed) .bottom a:hover::after {
 .tour-choices {
   max-width: 32rem;
   margin-top: clamp(28px, 3.6vw, 56px);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--rule);
 }
 .tour-choices button {
   width: 100%;
@@ -357,16 +453,15 @@ body:not(.signed) .bottom a:hover::after {
   align-items: center;
   justify-content: space-between;
   min-height: 68px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--rule);
   text-align: left;
   font-size: clamp(20px, 1.8vw, 28px);
   letter-spacing: -.03em;
   font-weight: 520;
-  transition: color .2s;
+  transition: background-color .2s;
 }
-.tour-choices button:hover,
-.tour-choices button[aria-expanded="true"] {
-  color: #0e432a;
+.tour-choices button:hover {
+  background-color: color-mix(in srgb, var(--blue) 15%, transparent);
 }
 .tour-choices button[aria-expanded="true"] {
   font-weight: 700;
@@ -380,23 +475,24 @@ body:not(.signed) .bottom a:hover::after {
 .tour-choices p {
   font-size: clamp(17px, 1.3vw, 21px);
   line-height: 1.5;
-  color: #1c3927;
+  color: var(--body);
   max-width: 41ch;
   margin-bottom: 26px;
 }
 .app-frame {
+  --frame-accent: var(--green);
   position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--frame-accent) 26%, white);
   transition: background .25s;
   container-type: inline-size;
 }
-.app-frame[data-view="places"] { background: #a2d6e7; }
-.app-frame[data-view="groups"] { background: #f9be87; }
-.app-frame[data-view="log"] { background: #ffdf94; }
+.app-frame[data-view="places"] { --frame-accent: var(--blue); }
+.app-frame[data-view="groups"],
+.app-frame[data-view="log"] { --frame-accent: var(--orange); }
 .device-pair {
   display: flex;
   align-items: center;
@@ -412,45 +508,13 @@ body:not(.signed) .bottom a:hover::after {
   display: block;
   width: 38%;
   height: auto;
-  filter: drop-shadow(0 14px 15px #14262233);
-}
-.device-pair .screen {
-  width: 37%;
-  border: 1cqw solid #161619;
+  border: max(3px, .85cqw) solid var(--ink);
   border-radius: 5.4cqw;
-  box-shadow: 0 0 0 2px #79797a;
+  background: var(--ink);
+  box-shadow: 0 10px 22px #0003;
 }
-.post-pair {
-  position: relative;
-  flex-direction: column;
-  gap: 3cqw;
-}
-.post-pair img {
-  width: 60%;
-  border-radius: 3cqw;
-  transform: translateX(-14%) rotate(-3deg);
-}
-.post-pair img + img {
-  transform: translateX(14%) rotate(3deg);
-}
-.reaction {
-  width: 19%;
-  right: 12%;
-  top: 13%;
-  background-position: 100% 100%;
-  transform: rotate(10deg);
-}
-.basketball {
-  width: 24%;
-  top: -17.2%;
-  left: 13%;
-  background: url(/assets/home/landing/courtside.webp) 0 0 / 200% 100% no-repeat;
-}
-.sparkles {
-  background-position: 50% 100%;
-  width: 20%;
-  bottom: -6%;
-  right: -5%;
+.device-pair img:only-child {
+  width: 40%;
 }
 .download .wrap {
   padding-block: clamp(80px, 9vw, 150px);
@@ -466,12 +530,12 @@ body:not(.signed) .bottom a:hover::after {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 8px 6px #2128211a);
+  filter: drop-shadow(0 8px 6px #0002);
 }
 body:not(.signed) .bottom {
   font-size: 1rem;
   color: var(--body);
-  border-color: #21282129;
+  border-color: var(--rule);
 }
 
 @media (min-width: 901px) and (max-width: 1080px) {
@@ -504,9 +568,7 @@ body:not(.signed) .bottom {
   #find {
     margin-inline: auto;
   }
-  .hero-art {
-    min-height: 0;
-    aspect-ratio: 1.48;
+  .discovery-listings {
     max-width: min(100%, 640px);
     margin: auto;
   }
@@ -518,7 +580,7 @@ body:not(.signed) .bottom {
     max-width: 640px;
   }
   .tour {
-    gap: 102px;
+    gap: 54px;
     padding-block: 76px;
   }
   .tour-choices {
@@ -529,18 +591,15 @@ body:not(.signed) .bottom {
   }
   .mast .public-nav {
     font-size: .95rem;
-    gap: 22px;
   }
 }
 @media (max-width: 640px) {
   .mast .public-nav {
-    gap: 16px;
     font-size: .875rem;
   }
   .mast .public-nav .pill {
     min-height: 44px;
     padding-inline: 16px;
-    font-size: inherit;
   }
   body:not(.signed) .mast .logo {
     font-size: 1.35rem;
@@ -571,11 +630,8 @@ body:not(.signed) .bottom {
   #find select {
     text-align: center;
   }
-  .hero-art {
-    aspect-ratio: 1.4;
-  }
   .sports-strip {
-    --sticker-size: clamp(48px, 14vw, 62px);
+    --sticker-size: clamp(54px, 15vw, 74px);
     min-height: 96px;
   }
   .download .wrap {
@@ -583,7 +639,7 @@ body:not(.signed) .bottom {
   }
   .tour {
     padding-block: 44px;
-    gap: min(16vw, 90px);
+    gap: 34px;
   }
   .tour-choices button {
     min-height: 52px;
@@ -603,13 +659,13 @@ body:not(.signed) .bottom {
 }
 @media (max-width: 400px) {
   .mast .public-nav {
-    gap: 12px;
+    font-size: clamp(.75rem, 3.5vw, .875rem);
   }
   body:not(.signed) .mast .logo {
     font-size: 1.2rem;
     gap: 0;
   }
   .mast .public-nav .pill {
-    padding-inline: 13px;
+    padding-inline: clamp(8px, 2.75vw, 12px);
   }
 }

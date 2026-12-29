@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#f9f8f1" />
+    <meta name="theme-color" content="#fdf6e3" />
     <meta
       name="description"
       content="Awnbeat helps people discover local sports, fitness activities, pickup games, places to play, events, and active communities wherever they are."
@@ -103,14 +103,14 @@
     <script type="module" src="/assets/home/home.js"></script>
   </head>
   <body>
-    <!-- Sports discovery. Awnbeat colours, Hanken Grotesk, photo collage, activity marquee and app tour. -->
+    <div class="atmosphere-field" aria-hidden="true"></div>
     <a href="#main" class="skip skip-link">Skip to content</a>
     <header class="mast">
       <div class="wrap">
         <a class="logo" href="/"><img src="/awnbeat-logo-mark.png" width="53" height="53" alt="" />Awnbeat</a>
-        <nav class="public-nav" aria-label="Account">
-          <a class="login-link" href="/?auth=login">Log in</a>
-          <a class="pill primary" href="/?auth=signup">Sign up</a>
+        <nav class="public-nav" aria-label="Brands and partners">
+          <a class="pill" href="https://marketing.awnbeat.com/">For Brands</a>
+          <a class="pill partner-link" href="https://partners.awnbeat.com/">For Partners</a>
         </nav>
         <label class="search"
           ><span data-icon="search"></span
@@ -142,32 +142,81 @@
                 <button class="primary">Explore activities <span data-icon="arrow"></span></button>
               </form>
             </div>
-            <div class="hero-art" data-enter-media>
-              <div class="shot sand">
-                <img src="/assets/home/landing/events.webp" width="1600" height="900" fetchpriority="high"
-                  srcset="/assets/home/landing/events-mobile.webp 880w, /assets/home/landing/events.webp 1600w"
-                  sizes="(max-width: 900px) 100vw, 68vw"
-                  alt="A player reaching for the ball over a sand volleyball net at sunset" />
+            <section class="discovery-listings" data-enter-media aria-labelledby="discovery-title">
+              <div class="discovery-heading">
+                <div>
+                  <h2 id="discovery-title">Explore by category</h2>
+                  <p>Example listings</p>
+                </div>
+                <div class="discovery-controls" hidden>
+                  <button type="button" class="discovery-previous" aria-label="Previous listing" aria-controls="discovery-track" data-icon="next" disabled></button>
+                  <button type="button" class="discovery-next" aria-label="Next listing" aria-controls="discovery-track" data-icon="next"></button>
+                </div>
               </div>
-              <div class="shot tennis-match">
-                <img src="/assets/home/landing/tennis-match.webp" width="800" height="600"
-                  alt="Two players rallying on an outdoor tennis court" />
-              </div>
-              <span aria-hidden="true" class="decal rays"></span>
-              <span aria-hidden="true" class="decal volleyball"></span>
-              <span aria-hidden="true" class="decal sneaker"></span>
-            </div>
+              <ul class="discovery-track" id="discovery-track" aria-label="Listing examples">
+                <li>
+                  <a class="discovery-card" data-kind="Events" href="/?explore=1#discover">
+                    <strong class="discovery-title">Sunset Sand Volleyball</strong>
+                    <span class="discovery-summary">
+                      <strong class="discovery-category">Events</strong>
+                      <span>Find pickup games and one-time activities.</span>
+                      <span class="discovery-arrow" data-icon="arrow"></span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="discovery-card" data-kind="Leagues" href="/?explore=1#leagues">
+                    <strong class="discovery-title">Dallas Coed Soccer League</strong>
+                    <span class="discovery-summary">
+                      <strong class="discovery-category">Leagues</strong>
+                      <span>Play a season with a team or sign up on your own.</span>
+                      <span class="discovery-arrow" data-icon="arrow"></span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="discovery-card" data-kind="Tournaments" href="/?explore=1#tournaments">
+                    <strong class="discovery-title">Pickleball Doubles Open</strong>
+                    <span class="discovery-summary">
+                      <strong class="discovery-category">Tournaments</strong>
+                      <span>Compete in a local tournament or doubles event.</span>
+                      <span class="discovery-arrow" data-icon="arrow"></span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="discovery-card" data-kind="Locations" href="/?explore=1#locations">
+                    <strong class="discovery-title">Klyde Warren Park</strong>
+                    <span class="discovery-summary">
+                      <strong class="discovery-category">Locations</strong>
+                      <span>Explore courts, parks and trails on the map.</span>
+                      <span class="discovery-arrow" data-icon="arrow"></span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="discovery-card" data-kind="Groups" href="/?explore=1#communities">
+                    <strong class="discovery-title">Sunrise Run Club</strong>
+                    <span class="discovery-summary">
+                      <strong class="discovery-category">Groups</strong>
+                      <span>Meet local clubs and find a crew to play with.</span>
+                      <span class="discovery-arrow" data-icon="arrow"></span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </section>
           </div>
           <div class="sports-strip">
             <ul aria-label="Sports on Awnbeat">
-              <li><img src="/assets/home/landing/activities/basketball.webp" width="160" height="160" alt="Basketball" /></li>
-              <li><img src="/assets/home/landing/activities/tennis.webp" width="160" height="160" alt="Tennis" /></li>
-              <li><img src="/assets/home/landing/activities/volleyball.webp" width="160" height="160" alt="Volleyball" /></li>
-              <li><img src="/assets/home/landing/activities/pickleball.webp" width="160" height="160" alt="Pickleball" /></li>
-              <li><img src="/assets/home/landing/activities/soccer.webp" width="160" height="160" alt="Soccer" /></li>
-              <li><img src="/assets/home/landing/activities/baseball.webp" width="160" height="160" alt="Baseball" /></li>
-              <li><img src="/assets/home/landing/activities/flag-football.webp" width="160" height="160" alt="Flag football" /></li>
-              <li><img src="/assets/home/landing/activities/hockey.webp" width="160" height="160" alt="Hockey" /></li>
+              <li><img src="/assets/home/landing/activities/basketball.webp" width="192" height="192" alt="Basketball" /></li>
+              <li><img src="/assets/home/landing/activities/tennis.webp" width="192" height="192" alt="Tennis" /></li>
+              <li><img src="/assets/home/landing/activities/volleyball.webp" width="192" height="192" alt="Volleyball" /></li>
+              <li><img src="/assets/home/landing/activities/pickleball.webp" width="192" height="192" alt="Pickleball" /></li>
+              <li><img src="/assets/home/landing/activities/soccer.webp" width="192" height="192" alt="Soccer" /></li>
+              <li><img src="/assets/home/landing/activities/baseball.webp" width="192" height="192" alt="Baseball" /></li>
+              <li><img src="/assets/home/landing/activities/flag-football.webp" width="192" height="192" alt="Flag football" /></li>
+              <li><img src="/assets/home/landing/activities/hockey.webp" width="192" height="192" alt="Hockey" /></li>
             </ul>
           </div>
         </div>
@@ -197,29 +246,25 @@
           </div>
           <div class="app-frame" data-view="games">
             <div class="device-pair" id="screens-games">
-              <img class="screen" src="/assets/home/app-home.jpg" width="313" height="680" loading="lazy"
-                alt="Awnbeat home with a suggested activity and weekly schedule" />
-              <img src="/assets/home/landing/saturday-pickup.webp" width="524" height="1074" loading="lazy"
-                alt="Saturday Pickup basketball game with event details and a Join button" />
+              <img src="/assets/home/landing/screens/home.webp" width="603" height="1311" loading="lazy"
+                alt="Awnbeat home with a suggested fun run and upcoming activities" />
+              <img src="/assets/home/landing/screens/event-detail.webp" width="603" height="1311" loading="lazy"
+                alt="Pickleball Thursdays with the event description, location and Join button" />
             </div>
             <div class="device-pair" id="screens-places" hidden>
-              <img src="/assets/location-devices/play-locations.png" width="681" height="1377" alt="Nearby and saved play locations" loading="lazy" />
-              <img src="/assets/location-devices/map.png" width="681" height="1377" alt="Map with local courts and activity filters" loading="lazy" />
+              <img src="/assets/home/landing/screens/locations-map.webp" width="603" height="1311" loading="lazy"
+                alt="Awnbeat map with the courts and activities at Cole Park" />
             </div>
             <div class="device-pair" id="screens-groups" hidden>
-              <img src="/assets/community-devices/jordan-lee-profile.png" width="681" height="1377" alt="Member profile and activities" loading="lazy" />
-              <img src="/assets/community-devices/sunrise-run-club.png" width="681" height="1377" alt="Sunrise Run Club and its next meetup" loading="lazy" />
+              <img src="/assets/home/landing/screens/group-detail.webp" width="603" height="1311" loading="lazy"
+                alt="Sunrise Run Club with its members and upcoming fun run" />
+              <img src="/assets/home/landing/screens/league-detail.webp" width="603" height="1311" loading="lazy"
+                alt="Dallas Volleyball League with dates, divisions and registration fees" />
             </div>
-            <!-- Swap these community posts for the Log Feed device screenshots when available. -->
-            <div class="device-pair post-pair" id="screens-log" hidden>
-              <img src="/assets/hero-previews/post-sasha-white.png" width="555" height="382" loading="lazy"
-                alt="Sasha asks for two players and a goalie for a Wednesday night women’s team." />
-              <img src="/assets/hero-previews/post-taylor-brooks.png" width="555" height="320" loading="lazy"
-                alt="Taylor asks if a local volleyball team needs a middle blocker." />
-              <span class="decal reaction" aria-hidden="true"></span>
+            <div class="device-pair" id="screens-log" hidden>
+              <img src="/assets/home/landing/screens/log-feed.webp" width="603" height="1311" loading="lazy"
+                alt="Awnbeat Log Feed showing a community basketball post" />
             </div>
-            <span class="decal basketball" aria-hidden="true"></span>
-            <span class="decal sparkles" aria-hidden="true"></span>
           </div>
         </div>
       </section>

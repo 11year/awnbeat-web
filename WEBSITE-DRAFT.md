@@ -13,7 +13,7 @@ Run `node scripts/preview.js` with Node 22.12+ from the repo root. Refresh the p
 | Area | Files |
 | --- | --- |
 | Homepage copy, device screenshots and structure | `index.html` |
-| Homepage layout, app tour and Brands stickers | `assets/home/landing.css` |
+| Homepage layout, discovery cards and app tour | `assets/home/landing.css` |
 | Shared navigation and account dialog | `assets/home/site.css` |
 | Member navigation, city, activities and horizontal lists | `assets/home/feed.css` |
 | Awnbeat Network page, FAQ, benefits and contact | `brands/index.html`, `brands/brands.css`, `brands/navigation.js`, `brands/examples.js` |
@@ -21,7 +21,7 @@ Run `node scripts/preview.js` with Node 22.12+ from the repo root. Refresh the p
 | Home sections and schedule rules | `assets/home/feed.js` |
 | Shared event, competition, community and location previews, glass borders and animated background | `assets/home/cards.js`, `assets/home/cards.css` |
 | City picker, app tour, slide captions and sign-in | `assets/home/home.js` |
-| Compressed homepage art | `assets/home/landing/` uses copies of photos, For Brands sticker sheets, sports icons and the Saturday Pickup screen |
+| Homepage artwork and device screenshots | `assets/home/landing/activities/` and `assets/home/landing/screens/` |
 | Feed photographs | `assets/home/{events,leagues,tournaments,groups}.jpg` |
 | Metro definitions, activity matching and listing data | `assets/home/catalog.js` |
 | Signed-in suggestions, saved items, location details and filters | `assets/home/discover.js` |
@@ -37,7 +37,7 @@ The location map uses the current search, activity and saved selections. It show
 
 The map uses locally bundled Leaflet 1.9.4 with attributed OpenStreetMap tiles fetched only when the preview comes into view. Review the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) before launch and choose a hosted tile provider if traffic requires it.
 
-The public homepage pairs the volleyball photo with a tennis match. Its carousel uses the app’s full-color `onboarding-colored-activity-*` stickers, with names in the image alt text. The discovery section uses Awnbeat’s primary nature green (`#8cd9a6`). The first three tour choices show device screenshots. Log Feed uses two sample community posts until its device screenshots arrive. Replace the contents of `#screens-log` and remove its `post-pair` class when switching to devices. The download section uses the transparent `community-jog.webp` illustration.
+The public homepage uses the app’s full-page light atmosphere and its Nature Green, Pool Blue, and orange palette. Its scrollable row shows example events, leagues, tournaments, locations, and groups, each linking to the matching discovery section for the selected city. The activity artwork row uses the app’s `location-activity-*-mascot` assets, with sport names in the image alt text. All four app tour choices use recent iOS simulator captures, including the Log Feed. The download section uses the transparent `community-jog.webp` illustration.
 
 Signed-in suggestions use the selected metro, taking one listing per type where possible and filling remaining slots from available results. Home uses the recreation sections from the Awnbeat redesign, followed by Indoor and Outdoor locations. Empty sections are hidden. A fallback row keeps uncategorized listings accessible. Your Schedule combines joined activities with saved events and league starts in the current metro for the next seven days. The activity selector starts with the first eight activities in the app’s order. Select More to expand it, tap a selected activity to clear it, or choose a heading for the complete section.
 

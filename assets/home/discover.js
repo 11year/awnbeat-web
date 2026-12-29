@@ -423,4 +423,13 @@ export async function start(ctx) {
   }
   navigation(state, city, params, signIn);
   await reload();
+  const discoverySection = {
+    "#discover": "#discover",
+    "#leagues": '[data-row="Leagues"]',
+    "#tournaments": '[data-row="Tournaments"]',
+    "#locations": '.places, [data-row="Locations"], [data-row="Indoor"], [data-row="Outdoor"]',
+    "#communities": '[data-row="Communities"]',
+  }[location.hash];
+  if (discoverySection)
+    (document.querySelector(discoverySection) || $("#discover")).scrollIntoView();
 }

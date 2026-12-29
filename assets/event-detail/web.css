@@ -186,13 +186,11 @@ body[data-record] {
   color: var(--detail-accent);
   border-color: #56c282;
 }
-#competition-board,
 .competition .content,
 .competition-panel {
   gap: 0;
 }
-.summary,
-.season-picker {
+.summary {
   margin-bottom: 20px;
 }
 .competition-panel,
@@ -332,8 +330,7 @@ footer.event-footer nav a {
 .competition-overview {
   max-width: 864px;
 }
-.competition-overview .content,
-.competition-overview #competition-board {
+.competition-overview .content {
   gap: 12px;
 }
 .competition-identity {
@@ -391,26 +388,12 @@ footer.event-footer nav a {
   width: 100%;
   min-height: 48px;
 }
-.competition-overview :is(.competition-card, .season-picker) {
+.competition-cta .join + .muted {
+  margin-top: 8px;
+}
+.competition-overview .competition-card {
   border: 1px solid var(--detail-line);
   border-radius: 18px;
-}
-.competition-overview .season-picker {
-  margin: 0;
-  padding: 8px;
-  background: var(--panel);
-}
-.competition-overview details.competition-card {
-  padding-block: 6px;
-}
-.competition-overview details.competition-card > summary {
-  min-height: 44px;
-  padding-block: 9px;
-}
-.disclosure-content {
-  display: grid;
-  gap: 8px;
-  padding-bottom: 14px;
 }
 .competition-highlights {
   display: grid;
@@ -481,7 +464,6 @@ footer.event-footer nav a {
     column-gap: 20px;
   }
   .competition .summary,
-  .competition .season-picker,
   .competition .event-footer,
   .competition .content > .competition-card {
     grid-column: 1/-1;

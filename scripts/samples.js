@@ -15,17 +15,6 @@ module.exports = async function sample(id, res) {
     category: { slug: item.activities[0].toLowerCase() },
   };
   const photos = item.image ? [item.image] : [];
-  const teams = ["The Comets", "Side Out", "Lightning", "Big D"].map((name) => ({ name }));
-  const games = [
-    {
-      home: teams[0].name,
-      away: teams[1].name,
-      start_time: item.start_time,
-      status: "scheduled",
-      location: item.location_name,
-      round: 1,
-    },
-  ];
   const season = {
     sport: item.activities[0],
     season_starts_at: item.start_time,
@@ -33,7 +22,6 @@ module.exports = async function sample(id, res) {
     is_current_season: true,
     status: "registration",
     registration_mode: "both",
-    location_name: item.location_name,
     minimum_players: 7,
     default_roster_cap: 12,
     individual_fee_cents: 0,
@@ -46,11 +34,7 @@ module.exports = async function sample(id, res) {
       leaguePage(record, photos, {
         group: record,
         season,
-        seasons: [season],
         divisions: [{ name: "Recreational" }],
-        teams,
-        games,
-        standings: teams.map((t) => ({ ...t, wins: 0, losses: 0, points: 0 })),
       }),
     tournament: () =>
       tournamentPage(record, photos, {
@@ -58,8 +42,6 @@ module.exports = async function sample(id, res) {
         status: "registration",
         players_per_team: 2,
         format: "single_elimination",
-        teams,
-        board: { games },
       }),
   };
   res.setHeader("Content-Type", "text/html; charset=utf-8");

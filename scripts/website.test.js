@@ -9,9 +9,9 @@ const { detailPage } = require("../api/event");
 test("preview uses the real public detail layouts without account scripts", async () => {
   for (const [n, text] of [
     [0, ">Join</a>"],
-    [2, "Standings"],
+    [2, "League Highlights"],
     [3, "Members"],
-    [4, "Bracket"],
+    [4, "Tournament Highlights"],
   ]) {
     let html;
     await samples("sample-DFW-" + n, {
@@ -29,7 +29,8 @@ test("preview uses the real public detail layouts without account scripts", asyn
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id));
     if ([2, 4].includes(n)) {
       assert.match(html, /class="phone competition competition-overview/);
-      assert.doesNotMatch(html, /class="competition-tabs"/);
+      assert.match(html, /id="join-event">Join<\/button>/);
+      assert.doesNotMatch(html, /competition-tabs|competition\.js|season-picker|<details class="competition-card|id="(?:map|register|teams|bracket|schedule|standings|games)"/);
     }
   }
 });
@@ -143,9 +144,24 @@ test("Explore activities takes the chosen city straight to discovery", () => {
   assert.match(form, /<select name="city"/);
   assert.match(form, /Explore activities/);
   assert.doesNotMatch(form, /name="auth"/);
+  const cards = html.match(/<ul class="discovery-track"[^>]*>[^]*?<\/ul>/)[0];
+  assert.deepEqual([...cards.matchAll(/href="([^"]+)"/g)].map(([, url]) => url), [
+    "/?explore=1#discover", "/?explore=1#leagues", "/?explore=1#tournaments",
+    "/?explore=1#locations", "/?explore=1#communities",
+  ]);
+  assert.deepEqual([...cards.matchAll(/class="discovery-category">([^<]+)</g)].map(([, label]) => label), [
+    "Events", "Leagues", "Tournaments", "Locations", "Groups",
+  ]);
+  assert.equal([...cards.matchAll(/class="discovery-title">([^<]+)</g)].length, 5);
+  assert.doesNotMatch(cards, /<img|decal/);
   for (const [, key, name] of html.matchAll(/aria-controls="(tour-\w+)" data-tour="(\w+)"/g)) {
     assert.ok(html.includes('id="' + key + '"'));
-    assert.ok(html.includes('id="screens-' + name + '"'));
+    const screenshots = html.match(new RegExp('<div class="device-pair" id="screens-' + name + '"[^>]*>[^]*?</div>'))[0];
+    const sources = [...screenshots.matchAll(/src="(\/assets\/home\/landing\/screens\/[^"]+\.webp)"/g)];
+    assert.ok(sources.length >= 1);
+    for (const [, src] of sources) {
+      assert.equal(readFileSync(require.resolve(".." + src)).toString("ascii", 8, 12), "WEBP");
+    }
   }
 });
 test("guest cards prompt for sign-in without changing member links or mixing examples into the catalog", async () => {
@@ -341,13 +357,16 @@ test("location previews use only matching venues with valid coordinates", async 
   assert.equal(venues.length, 9);
 });
 
-test("the homepage keeps account links and a compact copyright footer", () => {
+test("the homepage links to the brand and partner sites and keeps a compact copyright footer", () => {
   const home = readFileSync(require.resolve("../index.html"), "utf8");
   const brands = readFileSync(require.resolve("../brands/index.html"), "utf8");
   const header = home.match(/<header[^>]*>[^]*?<\/header>/)[0];
-  assert.doesNotMatch(header, /How it works|For Brands|href="#guide"|href="\/brands\/"/);
-  assert.match(header, />Log in<\/a>/);
-  assert.match(header, />Sign up<\/a>/);
+  assert.doesNotMatch(header, /How it works|Log in|Sign up|href="#guide"|href="\/brands\/"/);
+  const nav = header.match(/<nav class="public-nav"[^>]*>[^]*?<\/nav>/)[0];
+  assert.deepEqual([...nav.matchAll(/<a class="pill[^"]*" href="([^"]+)">([^<]+)<\/a>/g)].map(([, url, text]) => [text, url]), [
+    ["For Brands", "https://marketing.awnbeat.com/"],
+    ["For Partners", "https://partners.awnbeat.com/"],
+  ]);
   const footer = home.match(/<footer[^>]*>[^]*?<\/footer>/)[0];
   assert.match(footer, /© 2026 Awnbeat, Inc\./);
   assert.deepEqual([...footer.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
@@ -362,6 +381,14 @@ test("the homepage keeps account links and a compact copyright footer", () => {
   ]);
   assert.match(brands, /href="mailto:info@awnbeat.com/);
   assert.match(brands, /id="examples"/);
+});
+
+test("the public homepage renders the light atmosphere field without the animated header", () => {
+  const home = readFileSync(require.resolve("../index.html"), "utf8");
+  const css = readFileSync(require.resolve("../assets/home/landing.css"), "utf8");
+  assert.match(home, /<body>\s*<div class="atmosphere-field" aria-hidden="true"><\/div>/);
+  assert.match(css, /body:not\(\.signed\)\s*\{[^}]*color-scheme:\s*only light/);
+  assert.match(css, /body:not\(\.signed\)\s*>\s*\.atmosphere-field\s*\{[^}]*--field:\s*var\(--green\)[^}]*--second-field:\s*var\(--green\)/);
 });
 
 test("the homepage sports strip contains only sports stickers without controls", () => {
