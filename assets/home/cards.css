@@ -67,9 +67,30 @@
   --field: #8cd9a6;
   --second-field: #8cd9a6;
 }
+.awn-atmosphere,
 .member-dashboard {
   isolation: isolate;
-  background: #fdf6e3;
+  background-color: #fdf6e3;
+}
+.awn-atmosphere::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(115px + var(--reveal, 0px));
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 115% at 82% 28%, #7accebda, transparent),
+    radial-gradient(ellipse 42% 115% at 48% 10%, #fa9959b8, transparent),
+    radial-gradient(ellipse 63% 115% at 18% 22%, #8cd9a6da, transparent);
+  mask-image: linear-gradient(black 20%, transparent);
+  background-size: 130% 120%;
+  animation: atmosphere-float 18s ease-in-out infinite alternate;
+}
+@keyframes atmosphere-float {
+  from { background-position: 20% 0; }
+  50% { background-position: 100% 70%; }
+  to { background-position: 0 100%; }
 }
 @media (prefers-color-scheme: dark) {
   .atmosphere-field {
@@ -77,11 +98,16 @@
     --second-field: #d9bff2;
     background: linear-gradient(to bottom right, #7acceb40, #d9bff233);
   }
+  .awn-atmosphere,
   .member-dashboard {
-    background: #101113;
+    background-color: #101113;
+  }
+  .awn-atmosphere::before {
+    opacity: 0.6;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .awn-atmosphere::before,
   .atmosphere-field:before,
   .atmosphere-field:after {
     animation: none;

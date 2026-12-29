@@ -296,19 +296,8 @@ body:has(dialog[open]) {
   background:
     radial-gradient(ellipse at 80% 20%, #8cd4f1, transparent 55%),
     radial-gradient(ellipse at 55% 90%, #ffc59a, transparent 48%), #a3e4be;
-  animation: float 18s ease-in-out infinite alternate;
+  animation: atmosphere-float 18s ease-in-out infinite alternate;
   background-size: 150% 150%;
-}
-@keyframes float {
-  from {
-    background-position: 20% 0;
-  }
-  50% {
-    background-position: 100% 70%;
-  }
-  to {
-    background-position: 0 100%;
-  }
 }
 #auth-dialog {
   width: min(410px, 92%);
@@ -521,25 +510,6 @@ body:has(dialog[open]) {
   }
 }
 
-.signed {
-  isolation: isolate;
-}
-.signed:before,
-.atmosphere:before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: calc(115px + var(--reveal, 0px));
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 115% at 82% 28%, #7accebda, transparent),
-    radial-gradient(ellipse 42% 115% at 48% 10%, #fa9959b8, transparent),
-    radial-gradient(ellipse 63% 115% at 18% 22%, #8cd9a6da, transparent);
-  mask-image: linear-gradient(black 20%, transparent);
-  background-size: 130% 120%;
-  animation: float 18s ease-in-out infinite alternate;
-}
 .signed .mast {
   border: none;
 }

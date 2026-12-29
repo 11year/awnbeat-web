@@ -4,7 +4,6 @@
   --edge-line: #20332729;
   --accent: #193c2b;
   --active-ink: white;
-  background: #fdf6e3;
   font-weight: 400;
 }
 .mast .search,
@@ -435,7 +434,6 @@
     --gray: #dedee3;
     --accent: #a1e7b8;
     --active-ink: #112419;
-    background: #101113;
     color-scheme: dark;
   }
 
@@ -444,9 +442,6 @@
   }
   .signed .search input::placeholder {
     color: #c1cbcf;
-  }
-  .signed:before {
-    opacity: 0.6;
   }
   .signed #preview-note,
   .signed #suggestion p,

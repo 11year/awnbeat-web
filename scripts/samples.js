@@ -34,6 +34,10 @@ module.exports = async function sample(id, res) {
     status: "registration",
     registration_mode: "both",
     location_name: item.location_name,
+    minimum_players: 7,
+    default_roster_cap: 12,
+    individual_fee_cents: 0,
+    team_fee_cents: 0,
   };
   const pages = {
     event: () => detailPage(record, { name: "Jordan Lee" }, photos, []),
@@ -43,6 +47,7 @@ module.exports = async function sample(id, res) {
         group: record,
         season,
         seasons: [season],
+        divisions: [{ name: "Recreational" }],
         teams,
         games,
         standings: teams.map((t) => ({ ...t, wins: 0, losses: 0, points: 0 })),

@@ -1,17 +1,6 @@
 const controls = document.querySelector(".switcher");
 const options = [...controls.querySelectorAll("button")];
 const brief = document.querySelector("#brief");
-const goals = [...brief.elements.goals];
-
-function selectedGoals() {
-  return goals.filter((input) => input.checked).map((input) => input.value);
-}
-
-function validateGoals() {
-  goals[0].setCustomValidity(selectedGoals().length ? "" : "Choose at least one campaign goal.");
-}
-brief.addEventListener("change", validateGoals);
-validateGoals();
 
 function selectBenefit(selected) {
   for (const button of options) {
@@ -26,8 +15,6 @@ for (const button of options) {
   const benefit = document.getElementById(button.getAttribute("aria-controls"));
   benefit.querySelector("a").addEventListener("click", () => {
     if (!booking.hidden) editDetails();
-    document.getElementById("goal-" + benefit.id).checked = true;
-    validateGoals();
   });
 }
 
@@ -62,7 +49,7 @@ editBrief.addEventListener("click", editDetails);
 
 brief.addEventListener("submit", (event) => {
   event.preventDefault();
-  const { brand, fullName, email, budget } = brief.elements;
+  const { businessName, fullName, email, budget, density, productCategory } = brief.elements;
   const url = new URL(discoveryCall);
   url.searchParams.set("name", fullName.value.trim());
   url.searchParams.set("email", email.value.trim());
@@ -70,9 +57,10 @@ brief.addEventListener("submit", (event) => {
   url.searchParams.set(
     "a1",
     [
-      "Brand — " + brand.value.trim(),
-      "Campaign goals — " + selectedGoals().join(", "),
+      "Business name — " + businessName.value.trim(),
       "Budget range — " + budget.value,
+      "Campaign density — " + density.value,
+      "Product category — " + productCategory.value.trim(),
     ].join("\n"),
   );
   calendarLink.href = url.href;

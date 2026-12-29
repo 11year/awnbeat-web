@@ -1,10 +1,16 @@
+import { mountAtmosphere } from "/assets/home/atmosphere.js";
+import { isPlanned, setPlanned } from "/assets/home/listing-plan.js";
+
 (() => {
+  mountAtmosphere();
   const $ = (s) => document.querySelector(s);
   const { record: id, kind } = document.body.dataset;
   const join = $("#join-event"),
-    heart = $(".interest");
+    bookmark = $(".interest"),
+    plan = $(".plan-event");
   const group = kind === "group",
     league = kind === "league";
+  const hasMembership = group && !!join;
   const table = group ? "group_follows" : "likes";
   const savedRecord = (uid) =>
     group
@@ -19,7 +25,7 @@
     );
   const read = async (query) => {
     const { error, data } = await query;
-    if (error) throw Error(error.message);
+    if (error) throw Object.assign(new Error(error.message), { code: error.code });
     return data;
   };
   let user, client, timer, member;
@@ -28,7 +34,57 @@
     clearTimeout(timer);
     timer = setTimeout(() => ($("#notice").textContent = ""), 4500);
   }
-  const setSaved = (saved) => heart.setAttribute("aria-pressed", String(saved));
+  let saved = false, saving = false, revision = 0, saveRevision = 0;
+  const viewerId = () => demo ? "preview" : user?.id;
+  const hasPreview = (key) => JSON.parse(localStorage.getItem(key) || "[]").includes(id);
+  function renderSaved() {
+    bookmark.setAttribute("aria-pressed", String(saved));
+    const label = bookmark.querySelector("span");
+    if (label) label.textContent = saved ? "Saved" : "Save";
+    bookmark.disabled = saving;
+    if (plan) {
+      plan.setAttribute("aria-pressed", String(!!(saved && viewerId() && isPlanned(viewerId(), id))));
+      plan.disabled = saving;
+    }
+  }
+  async function changeSaved(intent) {
+    const uid = viewerId();
+    if (!uid) return $("#account-button").click();
+    if (saving) return;
+    saveRevision++;
+    saving = true;
+    renderSaved();
+    try {
+      const nextSaved = intent === "plan" || !saved;
+      if (nextSaved !== saved) {
+        if (demo) {
+          const key = "awn-preview-saved";
+          if (hasPreview(key) !== nextSaved) (await import("/assets/home/preview.js")).toggle(key, id);
+        } else {
+          const values = savedRecord(uid);
+          // Another open detail page can save the same listing while this one is open.
+          await read(nextSaved ? client.from(table).insert(values) : client.from(table).delete().match(values))
+            .catch(error => { if (!nextSaved || error.code !== "23505") throw error; });
+        }
+        if (viewerId() !== uid) return;
+      }
+      const planned = !!(saved && isPlanned(uid, id));
+      const keepPlan = intent === "plan" && !planned;
+      saved = nextSaved;
+      if (plan && !setPlanned(uid, id, keepPlan)) {
+        notify("Couldn’t update your plan in this browser.");
+        return;
+      }
+      notify(intent === "plan" ? (keepPlan ? "Marked as planned" : "Plan removed") : (saved ? "Saved" : "Removed from saved"));
+    } catch {
+      if (viewerId() === uid) notify("Couldn’t update saved status. Try again.");
+    } finally {
+      saving = false;
+      renderSaved();
+    }
+  }
+  bookmark.onclick = () => changeSaved("save");
+  if (plan) plan.onclick = () => changeSaved("plan");
   const attendance = $(".attendance");
   if (attendance) {
     attendance.removeAttribute("data-app-url");
@@ -73,42 +129,62 @@
     };
   }
   if (demo) {
-    const has = (key) => JSON.parse(localStorage.getItem(key) || "[]").includes(id);
     const home = $(".detail-home");
     home.href = "/?preview=1";
     $("#account-button").textContent = "Back to preview";
     $("#account-button").onclick = () => location.assign(home.href);
     $(".event-footer").remove();
     $("#share-dialog input").value = location.href;
-    const action = join || $(".join-bar a");
+    const action = join || $("[data-preview-join]");
     const key = "awn-preview-joined";
     if (action) {
       const original = action.textContent;
-      action.textContent = has(key) ? "Joined ✓" : original;
+      action.textContent = hasPreview(key) ? "Joined ✓" : original;
       action.onclick = async (e) => {
         e.preventDefault();
         const { toggle } = await import("/assets/home/preview.js");
         action.textContent = toggle(key, id) ? "Joined ✓" : original;
-        notify(has(key) ? "Added to your preview profile" : "Removed from preview profile");
+        notify(hasPreview(key) ? "Added to your preview profile" : "Removed from preview profile");
       };
     }
     if ($("#member-list")) $("#member-list").textContent = "Jordan Lee · Alex Morgan · Taylor Brooks";
-    setSaved(has("awn-preview-saved"));
-    heart.onclick = async () =>
-      setSaved((await import("/assets/home/preview.js")).toggle("awn-preview-saved", id));
+    const refreshPreview = () => {
+      saved = hasPreview("awn-preview-saved");
+      renderSaved();
+    };
+    refreshPreview();
+    window.addEventListener("pageshow", (event) => { if (event.persisted) refreshPreview(); });
     return;
   }
-  let revision = 0;
+  async function refreshSaved(uid, version) {
+    const change = saveRevision;
+    try {
+      const row = await read(client.from(table).select("user_id").match(savedRecord(uid)).maybeSingle());
+      if (version === revision && change === saveRevision && !saving) {
+        saved = !!row;
+        renderSaved();
+      }
+    } catch {
+      if (version === revision) notify("Couldn’t check saved status.");
+    }
+  }
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && user) refreshSaved(user.id, revision);
+  });
   document.addEventListener("awn-account", ({ detail }) => {
+    const changedUser = user?.id !== detail.user?.id;
     user = detail.user;
     client = detail.client;
     const version = ++revision;
-    setSaved(false);
+    if (changedUser) {
+      saved = false;
+      renderSaved();
+    }
     member = null;
     $("#group-chat")?.remove();
-    if (group) {
+    if (hasMembership) {
       $("#member-list").textContent = "Sign in to view members.";
-      join.textContent = "Join group";
+      join.textContent = "Join";
     }
     if (!user) {
       $(".enroll")?.close();
@@ -135,13 +211,8 @@
         }
       }, 0);
     setTimeout(async () => {
-      try {
-        const saved = await read(client.from(table).select("user_id").match(savedRecord(uid)).maybeSingle());
-        if (version === revision) setSaved(!!saved);
-      } catch {
-        if (version === revision) notify("Couldn’t check saved status.");
-      }
-      if (!group || version !== revision) return;
+      await refreshSaved(uid, version);
+      if (!hasMembership || version !== revision) return;
       try {
         const membership = await read(
           client
@@ -188,20 +259,6 @@
       }
     }, 0);
   });
-  heart.onclick = async () => {
-    if (!user) return $("#account-button").click();
-    const saved = heart.getAttribute("aria-pressed") === "true";
-    const values = savedRecord(user.id);
-    heart.disabled = true;
-    try {
-      await read(saved ? client.from(table).delete().match(values) : client.from(table).insert(values));
-      if (user?.id === values.user_id) setSaved(!saved);
-    } catch (error) {
-      notify(error.message);
-    } finally {
-      heart.disabled = false;
-    }
-  };
   if (!join) return;
   const dialog = document.createElement("dialog");
   dialog.className = "enroll";

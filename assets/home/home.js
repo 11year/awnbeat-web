@@ -1,4 +1,5 @@
 import { $, icon, escape } from "./ui.js";
+import { mountAtmosphere } from "./atmosphere.js";
 
 const params = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params.has("preview");
@@ -100,10 +101,7 @@ async function showFeed(user, client) {
   $("#landing-motion").disabled = true;
   document.body.classList.toggle("guest", !user);
   document.body.classList.add("signed");
-  document.body.insertAdjacentHTML("afterbegin", '<div class="atmosphere-field" aria-hidden="true"></div>');
-  const reveal = () =>
-    document.body.style.setProperty("--reveal", Math.min(120, Math.max(0, scrollY) * 0.6) + "px");
-  window.addEventListener("scroll", reveal, { passive: true });
+  mountAtmosphere();
   $(".public-nav").hidden = true;
   $(".member-nav").hidden = $("#feed").hidden = false;
   $("#preview-note").hidden = !preview;

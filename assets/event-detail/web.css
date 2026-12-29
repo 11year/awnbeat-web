@@ -29,15 +29,18 @@ body[data-record] {
   --page-width: 1120px;
   --ink: #19201d;
   --secondary: #57625c;
-  --panel: #fff;
-  background: #f6f8f7;
+  --panel: #fffffff0;
+  --detail-inset: #edf5ef;
+  --detail-line: #20332729;
+  --detail-accent: #206744;
   color: var(--ink);
   color-scheme: light;
 }
 .phone {
   padding: 0 24px 40px;
 }
-.phone::before {
+.phone::before,
+.unavailable::before {
   display: none;
 }
 .detail-home {
@@ -60,8 +63,8 @@ body[data-record] {
 }
 .event-header .account-button {
   position: static;
-  background: white;
-  border: 1px solid #d9dfda;
+  background: var(--panel);
+  border: 1px solid var(--detail-line);
   min-width: 90px;
 }
 .phone .content {
@@ -74,7 +77,7 @@ body[data-record] {
   grid-template-columns: 40% 1fr;
   gap: 5%;
   align-items: center;
-  background: white;
+  background: var(--panel);
   border-radius: 22px;
   padding: 14px;
 }
@@ -86,7 +89,7 @@ body[data-record] {
 .summary .gallery,
 .summary > .activity,
 .phone > .activity {
-  background: #e1f3e8;
+  background: var(--detail-inset);
   border-radius: 14px;
 }
 .summary > .activity {
@@ -113,7 +116,7 @@ body[data-record] {
 }
 .competition-intro > strong {
   font-size: 0.82rem;
-  color: #28744d;
+  color: var(--detail-accent);
 }
 .competition .competition-intro h1,
 .phone .intro h1 {
@@ -142,12 +145,28 @@ body[data-record] {
   font-size: 0.95rem;
   font-weight: 650;
 }
+.phone .visit-link {
+  background: linear-gradient(135deg, #ffad76, #fa9159);
+  color: #30180b;
+}
+.visit-link:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .competition .competition-tabs {
-  background: white;
+  background: var(--panel);
   border-radius: 16px 16px 0 0;
   gap: 0;
   border: none;
-  border-bottom: 1px solid #dde3df;
+  border-bottom: 1px solid var(--detail-line);
   padding: 0;
   scrollbar-width: thin;
 }
@@ -164,7 +183,7 @@ body[data-record] {
   border-radius: 0;
 }
 .competition .competition-tabs a[aria-current] {
-  color: #207149;
+  color: var(--detail-accent);
   border-color: #56c282;
 }
 #competition-board,
@@ -178,7 +197,7 @@ body[data-record] {
 }
 .competition-panel,
 .competition-card {
-  background: white;
+  background: var(--panel);
   border-radius: 0 0 16px 16px;
   box-shadow: none;
   line-height: 1.65;
@@ -191,7 +210,7 @@ body[data-record] {
   letter-spacing: -0.025em;
 }
 .competition-card + .competition-card {
-  border-top: 1px solid #e5e9e6;
+  border-top: 1px solid var(--detail-line);
 }
 .competition .muted {
   font-size: 0.9rem;
@@ -262,20 +281,164 @@ footer.event-footer nav a {
 .phone:not(.competition) .content {
   padding: 20px;
   border-radius: 18px;
-  background: white;
+  background: var(--panel);
 }
 .phone:not(.competition) .schedule,
 .attendance {
-  background: #f3f8f5;
+  background: var(--detail-inset);
 }
 .phone:not(.competition) .join-bar {
   left: 0;
   right: 0;
   margin: auto;
   width: min(100%, 420px);
+  display: grid;
+  gap: 8px;
 }
-.phone.active {
-  padding-bottom: 86px;
+.listing-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  pointer-events: auto;
+}
+.listing-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--detail-line);
+  background: var(--panel);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.listing-control svg {
+  width: 20px;
+  height: 20px;
+}
+.listing-control[aria-pressed="true"] {
+  background: var(--detail-inset);
+  color: var(--detail-accent);
+  border-color: currentColor;
+}
+.listing-control.interest[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.listing-control:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.competition-overview {
+  max-width: 864px;
+}
+.competition-overview .content,
+.competition-overview #competition-board {
+  gap: 12px;
+}
+.competition-identity {
+  display: grid;
+  gap: 16px;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid var(--detail-line);
+  border-radius: 24px;
+  background: var(--panel);
+}
+.competition-identity .media {
+  width: min(100%, 640px);
+}
+.competition-identity .slide {
+  height: auto;
+  aspect-ratio: 2.15;
+}
+.competition-identity .slide .photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.competition-identity .gallery,
+.competition-identity > .activity {
+  border-radius: 16px;
+  background: var(--detail-inset);
+}
+.competition-identity .competition-intro {
+  text-align: center;
+  justify-items: center;
+  padding: 0;
+}
+.competition-description {
+  max-width: 58ch;
+  white-space: pre-line;
+}
+.competition-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  align-items: center;
+}
+.competition-activity {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--detail-inset);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.competition-cta {
+  width: min(100%, 360px);
+}
+.competition-cta .join {
+  width: 100%;
+  min-height: 48px;
+}
+.competition-overview :is(.competition-card, .season-picker) {
+  border: 1px solid var(--detail-line);
+  border-radius: 18px;
+}
+.competition-overview .season-picker {
+  margin: 0;
+  padding: 8px;
+  background: var(--panel);
+}
+.competition-overview details.competition-card {
+  padding-block: 6px;
+}
+.competition-overview details.competition-card > summary {
+  min-height: 44px;
+  padding-block: 9px;
+}
+.disclosure-content {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.competition-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.competition-highlights > div {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  text-align: center;
+  min-height: 72px;
+  padding: 10px;
+  border: 1px solid var(--detail-line);
+  border-radius: 14px;
+  background: var(--detail-inset);
+}
+.competition-highlights > div:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.competition-highlights dt {
+  color: var(--secondary);
+  font-size: .8rem;
+}
+.competition-highlights dd {
+  font-weight: 600;
+  margin: 0;
 }
 @media (min-width: 820px) {
   .phone:not(.competition) {
@@ -313,7 +476,7 @@ footer.event-footer nav a {
   }
 }
 @media (min-width: 960px) {
-  .competition .content {
+  .competition:not(.competition-overview) .content {
     grid-template-columns: 190px minmax(0, 1fr);
     column-gap: 20px;
   }
@@ -322,9 +485,6 @@ footer.event-footer nav a {
   .competition .event-footer,
   .competition .content > .competition-card {
     grid-column: 1/-1;
-  }
-  #competition-board {
-    display: contents;
   }
   .competition .competition-tabs {
     flex-direction: column;
@@ -342,10 +502,10 @@ footer.event-footer nav a {
     padding: 0 14px;
   }
   .competition .competition-tabs a:hover {
-    background: #f5f8f6;
+    background: var(--detail-inset);
   }
   .competition .competition-tabs a[aria-current] {
-    background: #dff6e8;
+    background: var(--detail-inset);
   }
   .competition-panel {
     grid-column: 2;
@@ -378,14 +538,39 @@ footer.event-footer nav a {
   .phone:not(.competition) .content {
     margin-top: 16px;
   }
+  .phone:has(> .join-bar) {
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  .phone:has(> .join-bar .listing-controls):has(> .join-bar .join) {
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+  .phone:not(.competition) .join-bar {
+    background: var(--panel);
+    border: 1px solid var(--detail-line);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    backdrop-filter: blur(12px);
+  }
+  .phone:has(> .join-bar .listing-controls) #notice:not(:empty) {
+    bottom: calc(138px + env(safe-area-inset-bottom));
+  }
   .competition .competition-tabs a {
     padding: 0 14px;
     font-size: 0.85rem;
   }
 }
 @media (prefers-color-scheme: dark) {
-  .auth-dialog {
+  body[data-record] {
+    --ink: #f2f4f4;
+    --secondary: #d0d9d7;
+    --panel: #1b232aed;
+    --detail-inset: #222e34;
+    --detail-line: #ffffff34;
+    --detail-accent: #a6ebc2;
     color-scheme: dark;
+  }
+  .event-link {
+    color: #d5b0f4;
   }
 }
 
@@ -396,7 +581,7 @@ footer.event-footer nav a {
   cursor: pointer;
 }
 .phone:not(.competition) > .activity {
-  background: #e1f3e8;
+  background: var(--detail-inset);
   border-radius: 16px;
 }
 .phone:not(.competition) .price {
@@ -428,6 +613,5 @@ body[data-record] .phone [hidden] {
     width: 100%;
     padding: 14px 0;
     margin: 0;
-    background: #f6f8f7;
   }
 }

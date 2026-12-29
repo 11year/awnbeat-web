@@ -1,5 +1,5 @@
 const { fetchPublicEvent, fetchHost, fetchGuestPreview } = require("./_supabase");
-const { SITE_ORIGIN, APP_STORE_URL, html, webUrl, priceLabel, dateLabels, calendarFile, icon, media, customSections, locationMap, actions, dialogs, header, footer, documentHtml, externalListingPage } = require("../lib/detail");
+const { SITE_ORIGIN, APP_STORE_URL, html, webUrl, priceLabel, dateLabels, calendarFile, media, customSections, locationMap, actions, dialogs, header, footer, documentHtml, externalListingPage, eventControls } = require("../lib/detail");
 const { tournamentResponse } = require("../lib/competitions");
 
 function recurrence(event) {
@@ -58,7 +58,7 @@ function detailPage(event, host, photos, guests) {
       metadata: [activity, place, dates && dates.join(" · "), price], webLink, appAttrs,
       details: place ? map.preview : "" });
   }
-  return `<main class="phone ${canJoin ? "active" : ""}">
+  return `<main class="phone">
     ${header}
     ${media(event, photos)}
     <div class="content">
@@ -78,7 +78,7 @@ function detailPage(event, host, photos, guests) {
       ${active ? map.preview : ""}
       ${footer}
     </div>
-    ${canJoin ? `<div class="join-bar"><a class="join" href="/dashboard/?join=${encodeURIComponent(event.id)}">Join on web</a></div>` : ""}
+    ${eventControls(canJoin ? `<a class="join" href="/dashboard/?join=${encodeURIComponent(event.id)}" data-preview-join>Join</a>` : "")}
     ${dialogs(appAttrs, webLink)}
   </main>`;
 }

@@ -29,9 +29,6 @@ function media(item) {
   return `<span class="preview-media">${sticker || '<img class="activity-art" alt="" src="/awnbeat-logo-mark.png">'}${url ? `<img class="preview-photo" src="${esc(url)}" alt="" loading="lazy">` : ""}${domain ? `<span class="preview-media-credit" aria-label="Media source, ${domain}">${domain}</span>` : ""}</span>`;
 }
 const line = (value, cls = "") => (value ? `<span class="${cls}">${esc(value)}</span>` : "");
-export function isNative(item) {
-  return item.kind !== "Locations" && item.listing_source !== "external";
-}
 const themes = new Set([
   "blue",
   "green",
@@ -46,9 +43,9 @@ const themes = new Set([
   "teal",
   "gray",
 ]);
-export function previewCard(item, { action = "", role = "" } = {}) {
-  const source = isNative(item) ? "glass-ring" : "";
-  const theme = source && themes.has(item.background_theme) ? item.background_theme : "default";
+export function previewCard(item, { action = "", role = "", involved = false } = {}) {
+  const border = involved ? "glass-ring" : "";
+  const theme = item.listing_source !== "external" && themes.has(item.background_theme) ? item.background_theme : "default";
   const city = item.city?.split(",")[0] || "City pending";
   const title = line(item.title, "preview-name");
   const activity = item.activities[0];
@@ -93,5 +90,5 @@ export function previewCard(item, { action = "", role = "" } = {}) {
   }
   const tag = /^\/(?!\/)/.test(item.href) ? "a" : "button";
   const href = tag === "a" ? `href="${esc(item.href)}"` : 'type="button"';
-  return `<article class="preview-card preview-${layout} ${source}" data-color="${theme}"><${tag} class="preview-open" ${href}>${content}</${tag}>${action}</article>`;
+  return `<article class="preview-card preview-${layout} ${border}" data-color="${theme}"><${tag} class="preview-open" ${href}>${content}</${tag}>${action}</article>`;
 }

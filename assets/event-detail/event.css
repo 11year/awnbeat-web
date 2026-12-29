@@ -112,7 +112,6 @@ header { padding-top: env(safe-area-inset-top); height: calc(65px + env(safe-are
   display: flex; align-items: center; gap: 4px; padding: 4px 8px;
   border-radius: 12px; background: Canvas; color: CanvasText; font-size: .75rem;
 }
-.active { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 .join-bar { position: fixed; z-index: 3; bottom: 0; width: min(100%,var(--page-width)); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); pointer-events: none; }
 .join { display: grid; place-items: center; min-height: 50px; border-radius: 999px; background: linear-gradient(135deg,#fa9959,#f27340); font-size: 1.0625rem; font-weight: 600; color: white; pointer-events: auto; }
 dialog { max-width: min(90vw,400px); border: 0; border-radius: 16px; padding: 20px; color: CanvasText; background: Canvas; }

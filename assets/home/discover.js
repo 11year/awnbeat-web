@@ -1,9 +1,10 @@
 import { mappedVenues, mountMap } from "./location-map.js";
 import { sections, matches, weekSchedule } from "./feed.js";
-import { previewCard, isNative } from "./cards.js";
+import { previewCard } from "./cards.js";
+import { setPlanned } from "./listing-plan.js";
 import { mediaUrl } from "./media.js";
 import { $, icon, panel, task, feedback, escape as esc, read, format } from "./ui.js";
-import { metros, kinds, sports, load, schedule, savedTables, savedIds } from "./catalog.js";
+import { metros, kinds, sports, load, schedule, savedTables, savedIds, involvementIds } from "./catalog.js";
 import { navigation } from "./members.js";
 
 const city = $("#city"),
@@ -78,7 +79,12 @@ export async function start(ctx) {
     generation = 0,
     errors = [],
     examples = [],
-    upcoming = [];
+    upcoming = [],
+    involvedIds = new Set(),
+    featuredItem;
+  const involvesViewer = (item) => !!(user && item?.id && (
+    state.saved.has(item.id) || involvedIds.has(item.id) || item.creator_id === user.id || item.owner_id === user.id
+  ));
   city.replaceChildren(
     ...Object.keys(metros).map((name) => new Option(name === "DFW" ? "Dallas-Fort Worth" : name, name)),
   );
@@ -151,7 +157,8 @@ export async function start(ctx) {
   }
   function suggestion(item) {
     const actual = !!item.id;
-    $(".feature").classList.toggle("glass-ring", actual && isNative(item));
+    featuredItem = item;
+    $(".feature").classList.toggle("glass-ring", involvesViewer(item));
     const title = actual
       ? item.title
       : "Discover " + (item.kind === "Groups" ? "communities" : item.kind.toLowerCase()) + " in " + city.selectedOptions[0].text;
@@ -196,6 +203,7 @@ export async function start(ctx) {
       }
       if (saved) state.saved.delete(item.id);
       else state.saved.add(item.id);
+      if (saved && item.kind === "Events") setPlanned(user.id, item.id, false);
       const top = button.getBoundingClientRect().top;
       const row = button.closest(".feed-row")?.dataset.row;
       const offsets = new Map(
@@ -227,7 +235,10 @@ export async function start(ctx) {
   }
   function appendCards(container, items) {
     container.innerHTML = items
-      .map((item) => previewCard(item, { action: `<button class="bookmark">${icon("save")}</button>` }))
+      .map((item) => previewCard(item, {
+        involved: involvesViewer(item),
+        action: `<button class="bookmark">${icon("save")}</button>`,
+      }))
       .join("");
     [...container.children].forEach((card, index) => {
       const item = items[index];
@@ -267,6 +278,7 @@ export async function start(ctx) {
     results.replaceChildren();
   }
   function render() {
+    $(".feature").classList.toggle("glass-ring", involvesViewer(featuredItem));
     const match = (item) => matches(item, activity, search.value);
     const filtered = state.items.filter((item) => (!onlySaved || state.saved.has(item.id)) && match(item));
     const rows = sections(filtered);
@@ -322,21 +334,22 @@ export async function start(ctx) {
     clearResults();
     $("#more").hidden = true;
     $("#feed-hero").hidden = true;
-    let catalog, ids = new Set(), personal = [];
+    let catalog, ids = new Set(), personal = [], involvement = new Set();
     if (preview) {
       catalog = { items: demo.samples(city.value), errors: [] };
       ids = new Set(JSON.parse(localStorage.getItem("awn-preview-saved") || "[]"));
-      const joined = new Set(JSON.parse(localStorage.getItem("awn-preview-joined") || "[]"));
+      involvement = new Set(JSON.parse(localStorage.getItem("awn-preview-joined") || "[]"));
       personal = Object.keys(metros)
         .flatMap(demo.samples)
-        .filter((i) => i.start_time && joined.has(i.id));
+        .filter((i) => i.start_time && involvement.has(i.id));
     } else if (guest) {
       catalog = await load(client, city.value);
     } else {
-      [catalog, ids, personal] = await Promise.all([
+      [catalog, ids, personal, involvement] = await Promise.all([
         load(client, city.value),
         savedIds(client, user.id).catch(() => null),
         schedule(client).catch(() => null),
+        involvementIds(client, user.id),
       ]);
     }
     if (request !== generation) return;
@@ -355,6 +368,7 @@ export async function start(ctx) {
     state.saved = ids || new Set();
     errors = catalog.errors;
     upcoming = personal || [];
+    involvedIds = new Set([...involvement, ...upcoming.map(item => item.id)]);
     if (!personal) errors.push("your schedule");
     if (!ids) errors.push("saved items");
     const featured = examples.length ? examples : state.items;

@@ -114,13 +114,10 @@ export const eventExtras =
 const listingColumns = ",listing_source,external_listing_attribution";
 
 export async function schedule(client) {
-  const end = new Date();
-  end.setDate(end.getDate() + 7);
   const rows = await withMetadata((full) =>
     client
       .rpc("get_my_profile_events", { p_history: false })
       .select(full ? eventColumns + eventExtras + listingColumns : eventColumns.split(",category:")[0])
-      .lt("start_time", end.toISOString())
       .order("start_time")
       .order("id"),
   );
@@ -134,7 +131,7 @@ export async function load(client, city) {
     withMetadata((full) =>
       client
         .from("events")
-        .select(eventColumns + (full ? eventExtras + listingColumns : ""))
+        .select(eventColumns + ",creator_id" + (full ? eventExtras + listingColumns : ""))
         .eq("visibility", "public")
         .eq("status", "published")
         .is("completed_at", null)
@@ -146,7 +143,7 @@ export async function load(client, city) {
     withMetadata((full) =>
       client
         .from("groups")
-        .select("id,name,description,bio,city,type,tags,category,photo_url,cover_photo_url,members_count" + (full ? listingColumns : ""))
+        .select("id,owner_id,name,description,bio,city,type,tags,category,photo_url,cover_photo_url,members_count" + (full ? listingColumns : ""))
         .eq("visibility", "public")
         .or(area)
         .order("members_count", { ascending: false })
@@ -233,4 +230,19 @@ export async function savedIds(client, id) {
     }),
   );
   return new Set(ids.flat());
+}
+
+export async function involvementIds(client, id) {
+  const sources = await Promise.allSettled([
+    pages(() => client.from("event_hosts").select("event_id").eq("user_id", id).order("event_id")),
+    pages(() => client.from("group_memberships").select("group_id").eq("user_id", id).eq("status", "active").order("group_id")),
+    pages(() => client.from("league_roster_members").select("league:leagues!inner(group_id)")
+      .eq("user_id", id).eq("status", "confirmed").eq("is_one_game_sub", false)
+      .eq("league.is_current_season", true).neq("league.status", "cancelled").order("id")),
+    pages(() => client.from("paid_location_bookings").select("location_id").eq("customer_id", id)
+      .in("status", ["deposit_paid", "confirmed"]).gte("ends_at", new Date().toISOString()).order("id")),
+  ]);
+  return new Set(sources.flatMap(({ value = [] }) =>
+    value.map(row => row.event_id || row.group_id || row.league?.group_id || row.location_id).filter(Boolean),
+  ));
 }

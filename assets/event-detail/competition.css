@@ -32,13 +32,7 @@ a.match .muted { text-decoration: underline; }
 .standings { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .standings th, .standings td { padding: 8px 3px; text-align: center; border-bottom: 1px solid #8884; }
 .standings th:first-child { text-align: left; }
-.season-totals { display: flex; gap: 30px; margin: 0; }
-.season-totals div { display: flex; flex-direction: column-reverse; }
-.season-totals dt { font-size: .8125rem; color: var(--secondary); }
-.season-totals dd { margin: 0; font-size: 1.375rem; font-weight: 700; }
 .competition-link { text-decoration: underline; justify-self: start; padding-block: 8px; }
-.league .competition-tabs { gap: 0; align-items: center; padding: 2px; background: #8882; border: 1px solid #fff7; border-radius: 999px; }
-.league .competition-tabs a { flex: 1 1 auto; min-height: 36px; padding: 6px 2px; font-size: clamp(.6rem, 2.75vw, .76rem); border: 0; }
 .season-picker { text-align: center; }
 .season-picker a { display: block; padding: 6px; }
 .season-picker a[aria-current] { font-weight: 700; }

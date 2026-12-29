@@ -195,7 +195,7 @@ export function navigation(state, city, params, signIn) {
         }</div>
         ${
           preview
-            ? `<h3>Schedule & groups</h3>${joined.map((i) => previewCard(i)).join("")}
+            ? `<h3>Schedule & groups</h3>${joined.map((i) => previewCard(i, { involved: true })).join("")}
           ${local("created")
             .filter((i) => i.title)
             .map((i) => `<p>${esc(i.title)} · ${esc(i.kind)}</p>`)
