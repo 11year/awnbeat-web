@@ -516,9 +516,9 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   );
 });
 
-test("Brands separates cited survey findings from the example campaign before the campaign process", () => {
+test("Campaign process follows the cited survey findings directly", () => {
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
-  assert.match(page, /id="examples"[^]*id="research"[^]*id="advantage"[^]*id="why"[^]*Community-powered marketing at scale/);
+  assert.doesNotMatch(page, /id="advantage"|Example campaign|Plan a product launch/);
   const research = page.match(/<section id="research"[^]*?<\/section>/)[0];
   const findings = [...research.matchAll(/<li>[^]*?<strong>(\d+%)[^]*?href="([^"]+)"[^]*?<\/li>/g)];
   assert.deepEqual(findings.map(([, percent, url]) => [percent, new URL(url).hash]), [
@@ -526,14 +526,9 @@ test("Brands separates cited survey findings from the example campaign before th
   ]);
   assert.match(research, /working professionals/);
   assert.match(research, /more inclined to buy/);
-  const example = page.match(/<section id="advantage"[^]*?<\/section>/)[0];
-  assert.doesNotMatch(research + example, /\bdecal\b/);
+  assert.doesNotMatch(research, /\bdecal\b/);
   assert.match(research, /Industry research/);
-  assert.match(example, /Example campaign · Sports drink launch/);
-  assert.match(example, /One network\. Multiple touchpoints\./);
-  assert.match(example, /samples[^]*club feed[^]*nearest store/);
-  assert.match(example, /href="#contact">Plan a product launch/);
-  assert.doesNotMatch(example, /\$|\d+%|\d+×|\d+ events/);
+  assert.ok(page.slice(page.indexOf(research) + research.length).trimStart().startsWith('<section id="why"'));
 });
 
 test("the Brands page uses a single scheduling path and loads the calendar only on submission", () => {
