@@ -9,12 +9,13 @@ exports.gate = `<!doctype html>
 <link rel="icon" href="/awnbeat-logo-mark.png">
 <link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/assets/partner-contact/form.css?v=4">
+<link rel="stylesheet" href="/assets/wordmark.css">
 <script defer src="/assets/partner-contact/form.js?v=5"></script>
 </head>
 <body class="partner-theme">
 <div class="partner-atmosphere" aria-hidden="true"></div>
 <header class="partner-brand-bar partner-glass partner-ring">
-  <div class="partner-wordmark"><img src="/awnbeat-logo-mark.png" width="45" height="45" alt=""><span>Awnbeat <strong>Partners</strong></span></div>
+  <a class="awnbeat-wordmark" href="https://awnbeat.com/" aria-label="Awnbeat home"><img src="/awnbeat-logo-mark.png" width="53" height="53" alt="">Awnbeat</a>
 </header>
 <main>
 <form class="partner-glass partner-ring" method="post" action="/contact">

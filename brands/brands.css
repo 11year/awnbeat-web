@@ -51,7 +51,7 @@ h3 { font-size: 23px; letter-spacing: -0.035em; }
 p { text-wrap: pretty; color: var(--body); }
 .lead, #contact-intro { margin-top: 20px; font-size: 18px; }
 .eyebrow { font-size: 15px; margin-bottom: 14px; font-weight: 550; }
-nav, .logo, .cta, footer .wrap { display: flex; align-items: center; }
+nav, .cta, footer .wrap { display: flex; align-items: center; }
 .skip {
   position: absolute;
   top: -200px;
@@ -66,8 +66,6 @@ nav {
   font-size: 16px;
   font-weight: 550;
 }
-.logo { gap: 6px; font-weight: 740; font-size: 28px; letter-spacing: -0.055em; }
-.logo b { color: var(--orange); font-weight: 600; }
 footer a { padding-block: 10px; }
 footer a:hover, .email:hover, .booking-actions > :hover { text-decoration: underline; text-underline-offset: 4px; }
 .cta {
@@ -452,7 +450,6 @@ footer span { margin-right: auto; }
 
 @media (max-width: 1060px) {
   nav { flex-wrap: wrap; gap: 10px; min-height: 68px; padding-block: 10px; }
-  .logo { margin-right: auto; font-size: 24px; }
   .hero p { margin-top: 20px; font-size: 17px; }
   .findings { gap: 12px; }
   .findings li { padding: 22px 16px; }
@@ -475,8 +472,6 @@ footer span { margin-right: auto; }
   summary { font-size: 19px; }
 }
 @media (max-width: 540px) {
-  .logo { font-size: clamp(15px, 4.65vw, 21px); gap: 3px; }
-  .logo img { width: 30px; height: 30px; }
   nav .cta { font-size: 14px; padding-inline: 12px; }
   .hero { padding-top: 28px; }
   .hero p { font-size: 16px; text-wrap: pretty; }

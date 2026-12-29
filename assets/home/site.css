@@ -34,7 +34,6 @@ body {
 .mast nav,
 .bottom,
 .bottom nav,
-.logo,
 .pill,
 .controls,
 .region,
@@ -56,17 +55,6 @@ body {
 }
 .mast .wrap {
   height: 84px;
-}
-.logo {
-  font-weight: 400;
-  font-size: 1.68rem;
-  letter-spacing: -1.3px;
-  gap: 4px;
-}
-.logo img {
-  transform: translateY(-5px);
-  width: 52px;
-  height: auto;
 }
 .mast nav,
 .pill {
@@ -412,15 +400,6 @@ body:has(dialog[open]) {
   .mast .wrap {
     height: 68px;
   }
-  .logo {
-    font-size: 1.25rem;
-    gap: 3px;
-    letter-spacing: -0.8px;
-  }
-  .logo img {
-    width: 38px;
-    transform: translateY(-3px);
-  }
   .mast nav {
     font-size: 0.8rem;
     gap: 8px;
@@ -443,12 +422,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 520px) {
-  .mast .logo {
-    font-size: 1.08rem;
-  }
-  .logo img {
-    width: 30px;
-  }
   .mast .wrap,
   .mast nav {
     gap: 6px;
@@ -492,9 +465,6 @@ body:has(dialog[open]) {
 @media (max-width: 380px) {
   .mast .pill {
     padding: 0 7px;
-  }
-  .mast .logo {
-    font-size: 0.96rem;
   }
   .mast nav {
     font-size: 0.68rem;
@@ -674,9 +644,6 @@ body:has(dialog[open]) {
 .signed .hero h1 {
   font-size: clamp(1.6rem, 2.5vw, 2.15rem);
 }
-.signed .logo img {
-  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px white);
-}
 @media (max-width: 790px) {
   .signed #suggestion .excerpt {
     display: none;
@@ -686,12 +653,6 @@ body:has(dialog[open]) {
   .mast .wrap,
   .mast nav {
     gap: 4px;
-  }
-  .mast .logo {
-    font-size: 0.85rem;
-  }
-  .mast .logo img {
-    width: 24px;
   }
   .mast .pill {
     padding-inline: 6px;

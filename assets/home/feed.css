@@ -14,7 +14,7 @@
   display: grid;
   grid-template-columns: 1fr minmax(220px, 32%) 1fr;
 }
-.signed .mast .logo {
+.signed .mast .awnbeat-wordmark {
   justify-self: start;
 }
 .signed .member-nav {
@@ -104,9 +104,6 @@
 }
 .signed .search input::placeholder {
   opacity: 1;
-}
-.signed .mast .logo {
-  letter-spacing: -0.04em;
 }
 @media (min-width: 791px) {
   .signed .caption h2 {
@@ -420,10 +417,6 @@
     height: 32px;
     min-height: 32px;
   }
-  .signed .mast .logo {
-    font-size: 1.04rem;
-  }
-
   .signed .member-nav #create {padding-inline:8px}
 }
 @media (prefers-color-scheme: dark) {
@@ -437,16 +430,13 @@
     color-scheme: dark;
   }
 
-  .signed .logo img {
-    filter: drop-shadow(0 1px 4px #0c3d3266);
-  }
   .signed .search input::placeholder {
     color: #c1cbcf;
   }
   .signed #preview-note,
   .signed #suggestion p,
   .signed .bottom,
-  .signed .logo {
+  .signed .awnbeat-wordmark {
     color: var(--ink);
   }
   .signed #suggestion b {

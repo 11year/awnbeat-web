@@ -52,17 +52,6 @@ a {
   min-height: clamp(72px, 8vw, 94px);
 }
 
-.partner-wordmark {
-  min-height: 44px;
-  font-size: clamp(18px, 3.8vw, 28px);
-  text-decoration: none;
-}
-
-.partner-wordmark img {
-  width: clamp(32px, 6vw, 43px);
-  height: auto;
-}
-
 .action {
   display: inline-flex;
   align-items: center;

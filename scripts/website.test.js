@@ -78,8 +78,11 @@ test("auth callback only restores known routes and never passes the code in the 
     "/dashboard/?action=host",
     "/web/tournaments/1",
     "/?profile=7e09b51c-7823-4804-a5ea-0fc361bb4e8b",
+    "/?explore=1",
+    "/?explore=1&city=San+Antonio&venue=7e09b51c-7823-4804-a5ea-0fc361bb4e8b#locations",
     "//other.invalid",
     "/redirect?next=bad",
+    "/?explore=1&next=bad",
   ]) {
     let dest;
     vm.runInNewContext(code, {
@@ -438,13 +441,29 @@ test("the homepage links to the brand and partner sites and keeps a compact copy
   ]);
   assert.match(home, /<option value="DFW">Dallas-Fort Worth<\/option>/);
   const marketingHeader = brands.match(/<header>[^]*?<\/header>/)[0];
-  assert.match(marketingHeader, /Awnbeat <b>Marketing<\/b>/);
   assert.doesNotMatch(marketingHeader, /<button|nav-links/);
   assert.deepEqual([...marketingHeader.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
-    "#main", "/", "#contact",
+    "#main", "https://awnbeat.com/", "#contact",
   ]);
   assert.match(brands, /href="mailto:info@awnbeat.com/);
   assert.match(brands, /id="examples"/);
+});
+
+test("Explore and the business pages use the Awnbeat home wordmark", () => {
+  const read = name => readFileSync(require.resolve(name), "utf8");
+  const pages = [
+    [read("../index.html"), "/"],
+    [read("../brands/index.html"), "https://awnbeat.com/"],
+    [read("../partners/index.html"), "https://awnbeat.com/"],
+    [require("../api/_partner-contact-page").gate, "https://awnbeat.com/"],
+  ];
+  for (const [page, href] of pages) {
+    const header = page.match(/<header[^>]*>[^]*?<\/header>/)[0];
+    const wordmark = header.match(/<a class="awnbeat-wordmark" href="([^"]+)" aria-label="Awnbeat home">([^]*?)<\/a>/);
+    assert.equal(wordmark?.[1], href);
+    assert.match(wordmark[2], /^<img src="\/awnbeat-logo-mark\.png"[^>]*>Awnbeat$/);
+    assert.match(page, /href="\/assets\/wordmark\.css"/);
+  }
 });
 
 test("the public homepage renders the light atmosphere field without the animated header", () => {

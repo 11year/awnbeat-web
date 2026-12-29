@@ -6,6 +6,7 @@ const params = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params.has("preview");
 const explore = params.has("explore");
 const accountRequested = ["auth", "profile", "messages", "post"].some((key) => params.has(key));
+const feedRequested = explore || accountRequested || sessionStorage.getItem("awn-event-auth-result") !== null;
 const city = $("#find select");
 const preferred = params.get("city") || localStorage.getItem("awn-city");
 if ([...city.options].some((o) => o.value === preferred)) city.value = preferred;
@@ -167,7 +168,7 @@ async function showFeed(user, client) {
 function problem() {
   if (startDiscovery && discoveryStatus.textContent === "Finding listings…")
     discoveryStatus.textContent = "Listings couldn’t load. Refresh the page to try again.";
-  if (!explore && !preview && !accountRequested && !sessionUser) return;
+  if (!feedRequested && !preview) return;
 
   const alert = $("#problem");
   if (explore || preview) {
@@ -190,6 +191,13 @@ async function init() {
   template.innerHTML = await response.text();
   const dialog = template.content.querySelector("#auth-dialog");
   if (!dialog?.dataset.key || !window.supabase) throw new Error();
+  if (!feedRequested) {
+    const publicClient = window.supabase.createClient(dialog.dataset.url, dialog.dataset.key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    startDiscovery?.(publicClient);
+    return;
+  }
   document.body.append(dialog);
   if (["127.0.0.1", "localhost"].includes(location.hostname)) {
     $("#auth-options").insertAdjacentHTML(
@@ -218,7 +226,6 @@ async function init() {
     "awn-auth-ready",
     () => {
       if (!sessionUser && explore) showFeed(null, sessionClient).catch(problem);
-      if (!sessionUser && sessionClient) startDiscovery?.(sessionClient);
       const mode = params.get("auth") || ["profile", "messages", "post"].some((k) => params.has(k));
       if (!mode && !sessionUser?.user_metadata?.web_profile_setup) return;
       if (params.has("auth")) history.replaceState(null, "", "/");

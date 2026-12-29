@@ -157,7 +157,17 @@
   }
 
   function callbackUrl() {
-    const dashboardSearch = location.pathname.startsWith("/dashboard") || /^\?(profile|messages|post)=[\da-f-]{36}$/i.test(location.search) ? location.search : "";
+    let dashboardSearch = location.pathname.startsWith("/dashboard") || /^\?(profile|messages|post)=[\da-f-]{36}$/i.test(location.search) ? location.search : "";
+    const params = new URLSearchParams(location.search);
+    if (location.pathname === "/" && params.has("explore")) {
+      const explore = new URLSearchParams({ explore: "1" });
+      const city = params.get("city");
+      const venue = params.get("venue");
+      if (/^[a-z ]{1,30}$/i.test(city || "")) explore.set("city", city);
+      if (/^[\da-f-]{36}$/i.test(venue || "")) explore.set("venue", venue);
+      const section = /^#(?:discover|leagues|tournaments|locations|communities)$/.test(location.hash) ? location.hash : "";
+      dashboardSearch = "?" + explore + section;
+    }
     const target = { path: location.pathname, dashboardSearch, join: joining };
     localStorage.setItem(returnKey, JSON.stringify(target));
     const url = new URL("/auth/callback/", location.origin);
