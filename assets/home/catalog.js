@@ -113,22 +113,17 @@ export const eventExtras =
   ",group_id,is_free,shows_as_game,event_categories(categories(name)),background_theme,pay_what_you_can,creator:users!events_creator_id_fkey(name),event_highlights(highlights(name))";
 const listingColumns = ",listing_source,external_listing_attribution";
 
-function metroFilter(city) {
-  return metros[city].split("|").map(name => "city.ilike." + name + "*").join(",");
-}
-
 function groupKind(group, season) {
   return season || group.type === "league" || group.category === "league" || group.tags?.includes("league")
     ? "Leagues"
     : "Groups";
 }
 
-export async function loadFeatured(client, city, now = new Date()) {
-  const area = metroFilter(city);
+export async function loadFeatured(client, now = new Date()) {
   const date = now.toISOString();
   const event = () => client.from("events")
     .select("id,title,city,event_type,start_time")
-    .eq("visibility", "public").eq("status", "published").or(area);
+    .eq("visibility", "public").eq("status", "published");
   const upcoming = query => query.is("completed_at", null).gte("start_time", date)
     .order("start_time").order("id").limit(1);
   const regular = () => event().or("event_type.is.null,event_type.neq.tournament");
@@ -143,8 +138,8 @@ export async function loadFeatured(client, city, now = new Date()) {
     eventCard(),
     upcoming(event().eq("event_type", "tournament")),
     pages(() => client.from("groups").select("id,name,city,type,category,tags")
-      .eq("visibility", "public").or(area).order("members_count", { ascending: false }).order("id")),
-    client.from("play_locations").select("id,name,city").or(area).order("name").order("id").limit(1),
+      .eq("visibility", "public").order("members_count", { ascending: false }).order("id")),
+    client.from("play_locations").select("id,name,city").order("name").order("id").limit(1),
   ]);
   const found = result => result.value?.data?.[0];
   const rows = groups.value || [];
@@ -193,11 +188,14 @@ export async function profileGroups(client, userId) {
 }
 
 export async function load(client, city) {
-  const cities = metros[city].split("|");
-  const area = metroFilter(city);
+  const cities = Object.hasOwn(metros, city) ? metros[city].split("|") : [];
+  const area = cities.map(name => "city.ilike." + name + "*").join(",");
+  const eventArea = [area, ...cities.map(name => "and(city.is.null,location_name.ilike.*" + name + "*)")]
+    .filter(Boolean).join(",");
+  const inArea = (query, filter = area) => filter ? query.or(filter) : query;
   const now = new Date().toISOString();
   const [events, groups, locations, leagues, venueInfo] = await Promise.allSettled([
-    withMetadata((full) =>
+    withMetadata((full) => inArea(
       client
         .from("events")
         .select(eventColumns + ",creator_id" + (full ? eventExtras + listingColumns : ""))
@@ -205,29 +203,27 @@ export async function load(client, city) {
         .eq("status", "published")
         .is("completed_at", null)
         .gte("start_time", now)
-        .or(area + "," + cities.map((c) => "and(city.is.null,location_name.ilike.*" + c + "*)").join(","))
         .order("start_time")
         .order("id"),
-    ),
-    withMetadata((full) =>
+      eventArea,
+    )),
+    withMetadata((full) => inArea(
       client
         .from("groups")
         .select("id,owner_id,name,description,bio,city,type,tags,category,photo_url,cover_photo_url,members_count" + (full ? listingColumns : ""))
         .eq("visibility", "public")
-        .or(area)
         .order("members_count", { ascending: false })
         .order("id"),
-    ),
-    pages(() =>
+    )),
+    pages(() => inArea(
       client
         .from("play_locations")
         .select(
           "id,name,city,address,description,photo_url,latitude,longitude,type,amenities,areas,is_indoor,has_lighting,is_free,requires_reservation",
         )
-        .or(area)
         .order("name")
         .order("id"),
-    ),
+    )),
     withMetadata((full) =>
       client
         .from("leagues")
@@ -235,15 +231,14 @@ export async function load(client, city) {
         .eq("is_current_season", true)
         .order("group_id"),
     ),
-    pages(() =>
+    pages(() => inArea(
       client
         .from("locations")
         .select(
           "id,display_photo:metadata->displayPhoto,opening_time:metadata->>openingTime,closing_time:metadata->>closingTime",
         )
-        .or(area)
         .order("id"),
-    ),
+    )),
   ]);
   const details = new Map((venueInfo.value || []).map((row) => [row.id, row]));
   const hosts = new Map((groups.value || []).map((row) => [row.id, row]));

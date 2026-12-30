@@ -7,19 +7,6 @@ const preview = ["localhost", "127.0.0.1"].includes(location.hostname) && params
 const explore = params.has("explore");
 const accountRequested = ["auth", "profile", "messages", "post"].some((key) => params.has(key));
 const feedRequested = explore || accountRequested || sessionStorage.getItem("awn-event-auth-result") !== null;
-const city = $("#find select");
-const preferred = params.get("city") || localStorage.getItem("awn-city");
-if ([...city.options].some((o) => o.value === preferred)) city.value = preferred;
-function displayCity() {
-  $("#intro-city").textContent = city.selectedOptions[0].text;
-}
-displayCity();
-const rememberCity = () => {
-  displayCity();
-  localStorage.setItem("awn-city", city.value);
-};
-city.onchange = rememberCity;
-$("#find").onsubmit = rememberCity;
 const discoveryStatus = $("#discovery-status");
 let startDiscovery;
 if (!preview && !explore) {
@@ -43,34 +30,23 @@ if (!preview && !explore) {
   next.onclick = () => scroll(1);
   track.addEventListener("scroll", updateControls, { passive: true });
   new ResizeObserver(updateControls).observe(track);
-  startDiscovery = client => {
-    let generation = 0;
-    async function refresh() {
-      const request = ++generation;
-      const selectedCity = city.value;
-      controls.hidden = track.hidden = true;
-      discoveryStatus.textContent = "Finding listings…";
-      const { items, incomplete } = await loadFeatured(client, selectedCity);
-      if (request !== generation) return;
-      for (const link of links) {
-        const item = items.find(listing => listing.kind === link.dataset.kind);
-        link.parentElement.hidden = !item;
-        if (!item) continue;
-        link.querySelector(".discovery-title").textContent = item.title;
-        if (item.kind === "Events") link.querySelector(".discovery-past").hidden = !item.past;
-        const params = new URLSearchParams({ explore: "1", city: selectedCity, venue: item.id });
-        link.href = item.href || "/?" + params + "#locations";
-      }
-      discoveryStatus.textContent = items.length ? "" : incomplete
-        ? "Listings couldn’t load. Try again or choose another city."
-        : "No public listings in this area yet.";
-      track.hidden = !items.length;
-      controls.hidden = items.length < 2;
-      track.scrollLeft = 0;
-      updateControls();
+  startDiscovery = async client => {
+    const { items, incomplete } = await loadFeatured(client);
+    for (const link of links) {
+      const item = items.find(listing => listing.kind === link.dataset.kind);
+      link.parentElement.hidden = !item;
+      if (!item) continue;
+      link.querySelector(".discovery-title").textContent = item.title;
+      if (item.kind === "Events") link.querySelector(".discovery-past").hidden = !item.past;
+      const params = new URLSearchParams({ explore: "1", city: "", venue: item.id });
+      link.href = item.href || "/?" + params + "#locations";
     }
-    city.addEventListener("change", refresh);
-    refresh();
+    discoveryStatus.textContent = items.length ? "" : incomplete
+      ? "Listings couldn’t load. Refresh the page to try again."
+      : "No public listings yet.";
+    track.hidden = !items.length;
+    controls.hidden = items.length < 2;
+    updateControls();
   };
 
   // Repeat the strip for a seamless loop without announcing the sports twice.
@@ -106,7 +82,8 @@ function showSlide(i) {
   });
   $("#kind").textContent = categoryName(slide.kind);
   $("#feature-title").textContent = slide.title;
-  $("#place").innerHTML = icon("pin") + escape(slide.city ? slide.city + ", TX" : "Texas");
+  $("#place").hidden = !slide.city;
+  $("#place").innerHTML = slide.city ? icon("pin") + escape(slide.city) : "";
   selected?.(slide);
 }
 function carousel(items, onSelect) {
@@ -163,7 +140,8 @@ async function showFeed(user, client) {
   $(".member-nav").hidden = $("#feed").hidden = false;
   $("#preview-note").hidden = !preview;
   document.title = "Explore activities | Awnbeat";
-  await start({ user, client, preview, city, carousel });
+  const preferredCity = params.get("city") ?? (user ? localStorage.getItem("awn-city") : null);
+  await start({ user, client, preview, preferredCity, carousel });
 }
 function problem() {
   if (startDiscovery && discoveryStatus.textContent === "Finding listings…")
@@ -195,7 +173,7 @@ async function init() {
     const publicClient = window.supabase.createClient(dialog.dataset.url, dialog.dataset.key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    startDiscovery?.(publicClient);
+    await startDiscovery?.(publicClient);
     return;
   }
   document.body.append(dialog);

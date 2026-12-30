@@ -23,7 +23,7 @@ async function locationPanel(item, { client, preview, user }) {
   const query =
     item.latitude != null && item.longitude != null
       ? item.latitude + "," + item.longitude
-      : item.title + ", " + item.city + ", TX";
+      : item.address || [item.title, item.city].filter(Boolean).join(", ");
   const amenities = [
     item.is_indoor === true ? "Indoor" : item.is_indoor === false ? "Outdoor" : "",
     item.opening_time && item.closing_time && item.opening_time + " – " + item.closing_time,
@@ -66,8 +66,7 @@ async function locationPanel(item, { client, preview, user }) {
     box.textContent = "Ratings are unavailable.";
   }
 }
-export async function start(ctx) {
-  const { user, client, preview, carousel } = ctx;
+export async function start({ user, client, preview, preferredCity, carousel }) {
   const guest = !user;
   const signIn = () => $("#account-button").click();
   const demo = preview ? await import("./preview.js") : null;
@@ -88,7 +87,9 @@ export async function start(ctx) {
   city.replaceChildren(
     ...Object.keys(metros).map((name) => new Option(name === "DFW" ? "Dallas-Fort Worth" : name, name)),
   );
-  city.value = ctx.city.value;
+  if (!preview) city.prepend(new Option("All locations", ""));
+  if (Object.hasOwn(metros, preferredCity)) city.value = preferredCity;
+  else if (!preview) city.value = "";
   const filters = $("#filters");
   const savedButton = $("#saved");
   const reset = $("#reset");
@@ -159,11 +160,12 @@ export async function start(ctx) {
     const actual = !!item.id;
     featuredItem = item;
     $(".feature").classList.toggle("glass-ring", involvesViewer(item));
+    const area = city.value ? " in " + city.selectedOptions[0].text : "";
     const title = actual
       ? item.title
-      : "Discover " + (item.kind === "Groups" ? "communities" : item.kind.toLowerCase()) + " in " + city.selectedOptions[0].text;
+      : "Discover " + (item.kind === "Groups" ? "communities" : item.kind.toLowerCase()) + area;
     $("#suggestion").setAttribute("aria-live", "polite");
-    const heading = guest ? "Around town" : "Suggested for you";
+    const heading = guest ? "Featured activities" : "Suggested for you";
     $("#suggestion").innerHTML = `<b>${heading}</b><h1>${esc(title)}</h1>
       <p>${esc(actual ? details(item) || item.city : "Try another activity or change your city to see more suggestions.")}</p>
       <button class="primary">${actual ? "View details" : "Browse activities"}</button>`;
@@ -296,7 +298,7 @@ export async function start(ctx) {
       status.append(retry);
     } else if (!rows.length)
       status.textContent = onlySaved
-        ? "No saved activities match this city and filter."
+        ? "No saved activities match these filters."
         : "No matches here. Try another activity or city.";
     clearResults();
     $("#more").hidden = true;
@@ -389,8 +391,7 @@ export async function start(ctx) {
     refresh();
   }
   city.onchange = () => {
-    ctx.city.value = city.value;
-    ctx.city.onchange();
+    localStorage.setItem("awn-city", city.value);
     search.value = "";
     reload();
   };

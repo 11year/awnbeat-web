@@ -103,6 +103,7 @@ test("auth callback only restores known routes and never passes the code in the 
 });
 test("mixed results keep every source and survive one unavailable table", async () => {
   const { load } = await import("../assets/home/catalog.js");
+  const areaFilters = [];
   const rows = {
     groups: [
       { id: "league", type: "league", name: "Soccer" },
@@ -122,6 +123,7 @@ test("mixed results keep every source and survive one unavailable table", async 
         {
           get: (_, key) =>
             function (...args) {
+              if (key === "or") areaFilters.push([table, args[0]]);
               if (key === "range")
                 return rows[table] ? { data: rows[table].slice(args[0], args[1] + 1) } : { error: true };
               return this;
@@ -130,8 +132,9 @@ test("mixed results keep every source and survive one unavailable table", async 
       );
     },
   };
-  const { items, errors } = await load(client, "DFW");
+  const { items, errors } = await load(client, "");
   assert.deepEqual(errors, []);
+  assert.deepEqual(areaFilters, []);
   assert.deepEqual(
     items.map((i) => i.kind),
     ["Events", "Locations", "Leagues", "Groups", "Tournaments"],
@@ -142,14 +145,16 @@ test("mixed results keep every source and survive one unavailable table", async 
   const partial = await load(client, "Austin");
   assert.deepEqual(partial.errors, ["locations"]);
   assert.equal(partial.items.length, 4);
+  assert.deepEqual(areaFilters.map(([table]) => table), ["events", "groups", "play_locations", "locations"]);
+  assert.ok(areaFilters.every(([, filter]) => filter.startsWith("city.ilike.Austin*")));
 });
-test("Explore activities takes the chosen city straight to discovery", () => {
+test("Explore activities opens discovery without requiring a city", () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   const form = html.match(/<form id="find"[^>]*>[^]*?<\/form>/)[0];
   assert.match(form, /name="explore" value="1"/);
-  assert.match(form, /<select name="city"/);
   assert.match(form, /Explore activities/);
-  assert.doesNotMatch(form, /name="auth"/);
+  assert.doesNotMatch(form, /name="(?:auth|city)"/);
+  assert.doesNotMatch(html, /Dallas|Fort Worth|\bDFW\b/i);
   const cards = html.match(/<ul class="discovery-track"[^>]*>[^]*?<\/ul>/)[0];
   assert.deepEqual([...cards.matchAll(/href="([^"]+)"/g)].map(([, url]) => url), [
     "/?explore=1#discover", "/?explore=1#leagues", "/?explore=1#tournaments",
@@ -185,6 +190,7 @@ test("landing cards use public catalog records and label a recent event when the
           return function (...args) {
             filters.push([key, ...args]);
             if (key !== "limit" && key !== "range") return this;
+            assert.ok(!filters.some(([method, field]) => method === "or" && field.includes("city.ilike")));
             const matches = (method, column, value) => filters.some(
               ([operation, field, operand]) => operation === method && field === column && operand === value,
             );
@@ -201,7 +207,7 @@ test("landing cards use public catalog records and label a recent event when the
     },
   };
   const now = new Date("2026-12-29T19:00:00Z");
-  const result = await loadFeatured(client, "DFW", now);
+  const result = await loadFeatured(client, now);
   assert.equal(result.incomplete, false);
   assert.deepEqual(result.items.map(({ kind, id }) => [kind, id]), [
     ["Events", "past"], ["Locations", "court"], ["Groups", "club"],
@@ -209,7 +215,7 @@ test("landing cards use public catalog records and label a recent event when the
   assert.equal(result.items[0].past, true);
   assert.equal(result.items[2].href, "/groups/club");
   upcoming = [nextEvent];
-  const { items } = await loadFeatured(client, "DFW", now);
+  const { items } = await loadFeatured(client, now);
   assert.equal(items[0].href, "/web/events/next");
   assert.equal(items[0].past, false);
 });
@@ -439,7 +445,6 @@ test("the homepage links to the brand and partner sites and keeps a compact copy
   assert.deepEqual([...footer.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
     "/", "/support/", "/terms/", "/privacy/",
   ]);
-  assert.match(home, /<option value="DFW">Dallas-Fort Worth<\/option>/);
   const marketingHeader = brands.match(/<header>[^]*?<\/header>/)[0];
   assert.doesNotMatch(marketingHeader, /<button|nav-links/);
   assert.deepEqual([...marketingHeader.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [

@@ -168,38 +168,14 @@ body:not(.signed) .bottom a:hover::after {
   max-width: 39ch;
   margin: clamp(26px, 2.4vw, 40px) 0;
 }
-#intro-city {
-  white-space: nowrap;
-}
 #find {
-  display: flex;
-  gap: 12px;
-  align-items: stretch;
   width: fit-content;
   max-width: 100%;
 }
-#find .region {
-  background: transparent;
-  border-radius: 100px;
-  border-color: var(--control-line);
-  flex: 1;
-  min-width: 0;
-}
-#find select,
 #find .primary {
   height: 58px;
   font-size: clamp(16px, 1.22vw, 19px);
   letter-spacing: -.02em;
-}
-#find select {
-  padding-inline: 45px 42px;
-  font-weight: 540;
-  min-width: 0;
-}
-#find .region:hover {
-  border-color: var(--ink);
-}
-#find .primary {
   padding: 0 clamp(20px, 1.8vw, 32px);
   background: var(--orange);
   font-weight: 630;
@@ -521,12 +497,6 @@ body:not(.signed) .bottom {
   border-color: var(--rule);
 }
 
-@media (min-width: 901px) and (max-width: 1080px) {
-  #find {
-    flex-direction: column;
-    width: min(100%, 345px);
-  }
-}
 @media (max-width: 900px) {
   body:not(.signed) {
     --nav: 74px;
@@ -596,16 +566,8 @@ body:not(.signed) .bottom {
     margin: 18px auto;
     max-width: 36ch;
   }
-  #find {
-    display: grid;
-    width: min(100%, 390px);
-    gap: 10px;
-  }
-  #find select, #find .primary {
+  #find .primary {
     height: 52px;
-  }
-  #find select {
-    text-align: center;
   }
   .sports-strip {
     --sticker-size: clamp(54px, 15vw, 74px);
