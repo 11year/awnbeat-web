@@ -11,15 +11,15 @@
       name="description"
       content="Awnbeat Network connects brands with local sports and fitness communities. Help people discover your product at the games, runs and classes they already love."
     />
-    <link rel="canonical" href="https://marketing.awnbeat.com/" />
+    <link rel="canonical" href="https://brands.awnbeat.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://marketing.awnbeat.com/" />
+    <meta property="og:url" content="https://brands.awnbeat.com/" />
     <meta property="og:title" content="Awnbeat Marketing | Community-powered marketing at scale" />
     <meta
       property="og:description"
       content="Awnbeat Network connects brands with local sports and fitness communities. Help people discover your product at the games, runs and classes they already love."
     />
-    <meta property="og:image" content="https://marketing.awnbeat.com/brands/post-run.jpg" />
+    <meta property="og:image" content="https://brands.awnbeat.com/brands/post-run.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/awnbeat-favicon.png" />
     <link rel="preload" as="font" href="/fonts/Montserrat-VariableFont_wght.ttf" type="font/ttf" crossorigin />
@@ -224,8 +224,8 @@
       <section id="contact" class="chapter wrap" aria-labelledby="contact-title">
         <h2 id="contact-title" tabindex="-1">Let’s talk about your campaign.</h2>
         <p id="contact-intro">
-          What are you launching, and where? On the call, we’ll explore which communities fit your product
-          and share ideas for getting it into people’s hands.
+          What are you launching, and what would you like to achieve? On the call, we’ll explore which
+          communities fit your product and share ideas for getting it into people’s hands.
         </p>
         <noscript>
           <a class="email" href="https://calendly.com/jay-awnbeat/awnbeat-network-discovery"
@@ -281,13 +281,14 @@
           <fieldset class="campaign-details">
             <legend>Campaign details</legend>
             <label>
-              Campaign density
-              <select name="density" required>
-                <option value="" disabled selected>Select geographic reach</option>
-                <option>City</option>
-                <option>Region</option>
-                <option>Multi-city/region</option>
-              </select>
+              Primary goals
+              <input
+                name="primaryGoals"
+                placeholder="e.g. Awareness, product trials"
+                required
+                pattern=".*\S.*"
+                maxlength="240"
+              />
             </label>
             <label>
               Product category

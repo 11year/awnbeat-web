@@ -49,7 +49,7 @@ editBrief.addEventListener("click", editDetails);
 
 brief.addEventListener("submit", (event) => {
   event.preventDefault();
-  const { businessName, fullName, email, budget, density, productCategory } = brief.elements;
+  const { businessName, fullName, email, budget, primaryGoals, productCategory } = brief.elements;
   const url = new URL(discoveryCall);
   url.searchParams.set("name", fullName.value.trim());
   url.searchParams.set("email", email.value.trim());
@@ -59,7 +59,7 @@ brief.addEventListener("submit", (event) => {
     [
       "Business name — " + businessName.value.trim(),
       "Budget range — " + budget.value,
-      "Campaign density — " + density.value,
+      "Primary goals — " + primaryGoals.value.trim(),
       "Product category — " + productCategory.value.trim(),
     ].join("\n"),
   );

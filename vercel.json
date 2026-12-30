@@ -30,6 +30,12 @@
       "permanent": true
     },
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "marketing.awnbeat.com" }],
+      "destination": "https://brands.awnbeat.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/privacy/",
       "permanent": true
@@ -43,7 +49,7 @@
   "rewrites": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "marketing.awnbeat.com" }],
+      "has": [{ "type": "host", "value": "brands.awnbeat.com" }],
       "destination": "/brands/index.html"
     },
     {

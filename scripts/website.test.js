@@ -437,7 +437,7 @@ test("the homepage links to the brand and partner sites and keeps a compact copy
   assert.doesNotMatch(header, /How it works|Log in|Sign up|href="#guide"|href="\/brands\/"/);
   const nav = header.match(/<nav class="public-nav"[^>]*>[^]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/<a class="pill[^"]*" href="([^"]+)">([^<]+)<\/a>/g)].map(([, url, text]) => [text, url]), [
-    ["For Brands", "https://marketing.awnbeat.com/"],
+    ["For Brands", "https://brands.awnbeat.com/"],
     ["For Partners", "https://partners.awnbeat.com/"],
   ]);
   const footer = home.match(/<footer[^>]*>[^]*?<\/footer>/)[0];
@@ -514,11 +514,11 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
       fullName: { value: " Alex Park " },
       email: { value: "alex+team@example.com" },
       budget: { value: "Under $1,000" },
-      density: { value: "Region" },
+      primaryGoals: { value: " Grow awareness & drive product trials " },
       productCategory: { value: " Beverages " },
     },
   });
-  const location = { hostname: "awnbeat.com" };
+  const location = { hostname: "brands.awnbeat.com" };
   const discovery = "https://calendly.com/jay-awnbeat/awnbeat-network-discovery";
   const calendarLink = { href: html.match(/id="calendar-link"\s+href="([^"]+)"/)[1] };
   assert.equal(calendarLink.href, discovery);
@@ -575,7 +575,7 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
       [
         "Business name — Run & Fit",
         "Budget range — Under $1,000",
-        "Campaign density — Region",
+        "Primary goals — Grow awareness & drive product trials",
         "Product category — Beverages",
       ].join("\n"),
     );
@@ -587,7 +587,7 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
   assert.ok(!brief.hidden && booking.hidden);
   assert.equal(calendar.frame, undefined);
   assert.equal(calendarLink.href, discovery);
-  assert.equal(brief.elements.density.value, "Region");
+  assert.equal(brief.elements.primaryGoals.value, " Grow awareness & drive product trials ");
   brief.elements.businessName.value = "Runner #2";
   brief.dispatchEvent(new Event("submit", { cancelable: true }));
   assert.match(new URL(calendar.frame.src).searchParams.get("a1"), /^Business name — Runner #2/);
@@ -694,14 +694,11 @@ test("the Brands page uses a single scheduling path and loads the calendar only 
   assert.ok(actions.every((href) => href === "#contact"));
   const form = page.match(/<form id="brief"[^]*?<\/form>/)[0];
   assert.match(form, />Business name/);
-  assert.doesNotMatch(form, /Brand name|Campaign goals|Type of community|communityType|type="checkbox"|name="goals"/i);
-  for (const field of ["businessName", "fullName", "email", "budget", "density", "productCategory"]) {
+  assert.doesNotMatch(form, /Brand name|Campaign density|Geographic reach|Type of community|communityType|type="checkbox"/i);
+  for (const field of ["businessName", "fullName", "email", "budget", "primaryGoals", "productCategory"]) {
     assert.ok(form.includes('name="' + field + '"'));
   }
-  const density = form.match(/<select name="density" required>([^]*?)<\/select>/)[1];
-  assert.deepEqual([...density.matchAll(/<option>([^<]+)<\/option>/g)].map((match) => match[1]), [
-    "City", "Region", "Multi-city/region",
-  ]);
+  assert.match(form, /Primary goals\s*<input\s+name="primaryGoals"[^>]*\brequired\b/);
   const budget = form.match(/<select name="budget" required>([^]*?)<\/select>/)[1];
   assert.deepEqual([...budget.matchAll(/<option>([^<]+)<\/option>/g)].map((match) => match[1]), [
     "Under $1,000", "$1,000–$4,999", "$5,000–$9,999", "$10,000+",
@@ -720,18 +717,28 @@ test("the Brands page uses a single scheduling path and loads the calendar only 
   assert.doesNotMatch(page, /<video|<iframe|Send the draft in your email app/);
 });
 
-test("the marketing and partner domains have their own homepages", () => {
-  const { rewrites } = require("../vercel.json");
+test("the Brands and partner domains have their own homepages", () => {
+  const { redirects, rewrites } = require("../vercel.json");
   const home = rewrites.filter((rule) => rule.source === "/");
   assert.deepEqual(home, [{
     source: "/",
-    has: [{ type: "host", value: "marketing.awnbeat.com" }],
+    has: [{ type: "host", value: "brands.awnbeat.com" }],
     destination: "/brands/index.html",
   }, {
     source: "/",
     has: [{ type: "host", value: "partners.awnbeat.com" }],
     destination: "/partners/index.html",
   }]);
+  assert.deepEqual(redirects.find(rule => rule.has?.some(({ value }) => value === "marketing.awnbeat.com")), {
+    source: "/:path*",
+    has: [{ type: "host", value: "marketing.awnbeat.com" }],
+    destination: "https://brands.awnbeat.com/:path*",
+    permanent: true,
+  });
+  const brands = readFileSync(require.resolve("../brands/index.html"), "utf8");
+  assert.match(brands, /<link rel="canonical" href="https:\/\/brands\.awnbeat\.com\/"\s*\/>/);
+  assert.match(brands, /<meta property="og:url" content="https:\/\/brands\.awnbeat\.com\/"\s*\/>/);
+  assert.match(brands, /<meta property="og:image" content="https:\/\/brands\.awnbeat\.com\/brands\/post-run\.jpg"\s*\/>/);
   assert.ok(rewrites.some(({ source, has, destination }) => source === "/contact" &&
     has?.some(({ type, value }) => type === "host" && value === "partners.awnbeat.com") &&
     destination === "/api/partner-contact"));
@@ -742,5 +749,6 @@ test("the partner homepage gives new organizers and invitees separate entry poin
   assert.match(page, /<link rel="canonical" href="https:\/\/partners\.awnbeat\.com\/"\s*\/>/);
   assert.match(page, /href="mailto:jay@awnbeat\.com\?subject=Awnbeat%20Partner%20List">Email to join/);
   assert.match(page, /href="https:\/\/partners\.awnbeat\.com\/contact">Partner contact form/);
+  assert.match(page, /href="https:\/\/brands\.awnbeat\.com\/">For Brands/);
   assert.doesNotMatch(page, /<(?:form|iframe)\b/);
 });
