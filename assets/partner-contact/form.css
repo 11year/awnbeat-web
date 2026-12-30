@@ -12,8 +12,23 @@ body {
 .partner-theme .partner-primary {
   font-weight: inherit;
 }
-.partner-brand-bar {
-  max-width: 1120px;
+.contact-brand {
+  display: flex;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 24px) 16px 0;
+}
+.contact-brand .awnbeat-wordmark {
+  gap: 6px;
+  color: var(--partner-ink);
+  font-size: clamp(22px, 2.8vw, 29px);
+  line-height: 1.05;
+}
+.contact-brand .awnbeat-wordmark img {
+  width: clamp(42px, 5vw, 52px);
+}
+.contact-brand .awnbeat-wordmark img,
+.welcome img {
+  filter: brightness(0);
 }
 button,
 small {
@@ -99,22 +114,6 @@ select {
   display: grid;
   gap: inherit;
   min-width: 0;
-}
-.with-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.with-checkbox input {
-  flex: 0 0 auto;
-  width: 18px;
-  min-height: 18px;
-  margin: 0;
-  accent-color: var(--partner-accent-text);
-}
-.with-checkbox strong {
-  font-weight: 700;
 }
 .social-fields,
 .shipping-fields {

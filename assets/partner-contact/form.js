@@ -111,7 +111,6 @@ form.addEventListener("submit", async (event) => {
       social_handle: data.social_handle,
       social_url: data.social_url,
       shipping_address,
-      ach_requested: form.elements.ach_requested.checked,
     });
     if (response.status === 403)
       return fail("Refresh this page and enter the current partner passcode.");

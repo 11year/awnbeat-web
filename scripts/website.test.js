@@ -455,13 +455,13 @@ test("Explore and the business pages use the Awnbeat home wordmark", () => {
     [read("../index.html"), "/"],
     [read("../brands/index.html"), "https://awnbeat.com/"],
     [read("../partners/index.html"), "https://awnbeat.com/"],
-    [require("../api/_partner-contact-page").gate, "https://awnbeat.com/"],
+    [require("../api/_partner-contact-page").gate, "https://awnbeat.com/", "/assets/partner-contact/awnbeat-logo.png"],
   ];
-  for (const [page, href] of pages) {
+  for (const [page, href, logo = "/awnbeat-logo-mark.png"] of pages) {
     const header = page.match(/<header[^>]*>[^]*?<\/header>/)[0];
     const wordmark = header.match(/<a class="awnbeat-wordmark" href="([^"]+)" aria-label="Awnbeat home">([^]*?)<\/a>/);
     assert.equal(wordmark?.[1], href);
-    assert.match(wordmark[2], /^<img src="\/awnbeat-logo-mark\.png"[^>]*>Awnbeat$/);
+    assert.equal(wordmark[2].match(/^<img src="([^"]+)"[^>]*>Awnbeat$/)?.[1], logo);
     assert.match(page, /href="\/assets\/wordmark\.css"/);
   }
 });

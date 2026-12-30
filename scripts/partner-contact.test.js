@@ -41,7 +41,6 @@ test("only authorized contacts with social profiles and shipping reach the inbox
       postal_code: "75201",
       country: "US",
     },
-    ach_requested: true,
   };
   const queue = t.mock.method(globalThis, "fetch", async () =>
     Response.json(true),
@@ -55,7 +54,10 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal((await request(contact)).code, 503);
   process.env.AWN_PARTNER_PASSCODE = passcode;
   const gate = await request();
+  assert.match(gate.html, /<header class="contact-brand">/);
+  assert.doesNotMatch(gate.html, /partner-atmosphere/);
   assert.match(gate.html, /Partner passcode/);
+  assert.match(gate.html, /Use the private access code from Awnbeat to sign in/);
   assert.doesNotMatch(
     gate.html,
     /shipping_recipient|ach_requested|shared-test-passcode/,
@@ -69,8 +71,10 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   }
   const fields = await request({ action: "unlock", passcode });
   assert.equal(fields.code, 200);
-  assert.match(fields.html, /name="ach_requested" type="checkbox">/);
+  assert.doesNotMatch(fields.html, /ACH payouts|ach_requested|after approval/);
   assert.match(fields.html, /name="shipping_recipient" required/);
+  assert.match(fields.html, /name="phone"[^>]+aria-describedby="phone-hint"/);
+  assert.match(fields.html, /proposal notifications by text message \(SMS\) as well as email/);
   assert.doesNotMatch(fields.html, /Group information|average_group_size|active_members/);
   assert.match(fields.html, /name="social_platform" required/);
   assert.match(fields.html, /name="social_url" type="url" required/);
@@ -106,7 +110,7 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   const { payload } = JSON.parse(options.body);
   assert.equal(payload.social_platform, contact.social_platform);
   assert.equal(payload.social_url, contact.social_url);
-  assert.equal(payload.ach_requested, true);
+  assert.equal(payload.ach_requested, false);
   assert.equal(payload.shipping_address.city, "Dallas");
   assert.equal(Object.hasOwn(payload, "group_information"), false);
   const legacyGroup = {
@@ -127,9 +131,9 @@ test("only authorized contacts with social profiles and shipping reach the inbox
     const { payload: saved } = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);
     assert.equal(saved.social_url, url);
   }
-  for (const ach_requested of [false, undefined]) {
+  for (const ach_requested of [false, true]) {
     assert.equal((await request({ ...contact, ach_requested })).code, 204);
     const deferred = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);
-    assert.equal(deferred.payload.ach_requested, false);
+    assert.equal(deferred.payload.ach_requested, ach_requested);
   }
 });
