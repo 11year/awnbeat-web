@@ -115,9 +115,11 @@ function validate(data) {
   )
     return null;
   result.shipping_address = address;
-  const group = groupInformation(data.group_information);
-  if (!group) return null;
-  result.group_information = group;
+  if (data.group_information !== undefined) {
+    const group = groupInformation(data.group_information);
+    if (!group) return null;
+    result.group_information = group;
+  }
   return result;
 }
 

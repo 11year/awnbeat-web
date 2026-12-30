@@ -10,7 +10,7 @@ exports.gate = `<!doctype html>
 <link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/assets/partner-contact/form.css?v=4">
 <link rel="stylesheet" href="/assets/wordmark.css">
-<script defer src="/assets/partner-contact/form.js?v=5"></script>
+<script defer src="/assets/partner-contact/form.js?v=6"></script>
 </head>
 <body class="partner-theme">
 <div class="partner-atmosphere" aria-hidden="true"></div>
@@ -56,16 +56,6 @@ ${socialPlatforms.map((platform) => '<option>' + platform + '</option>').join(""
 <label for="social-profile">Profile link</label>
 <input id="social-profile" name="social_url" type="url" required maxlength="2048" pattern="[hH][tT][tT][pP][sS]?://.+" placeholder="https://…" autocapitalize="none" spellcheck="false">
 </div>
-</div>
-</fieldset>
-<fieldset class="form-group">
-<legend>Group information</legend>
-<div class="social-fields">
-<label>Average group size <span id="group-size-help" aria-hidden="true">Typical number of people at a meetup</span><input name="average_group_size" type="number" required min="1" max="1000000" step="1" aria-describedby="group-size-help"></label>
-<label>Active members <span>(Optional)</span><input name="active_members" type="number" min="1" max="1000000" step="1"></label>
-<label>Main activities <span>(Optional)</span><input name="activities" maxlength="160" placeholder="Running, cycling, pickleball"></label>
-<label>Primary location <span>(Optional)</span><input name="location" maxlength="120" placeholder="City or area"></label>
-<label>Meetup frequency <span>(Optional)</span><input name="meetup_frequency" maxlength="80" placeholder="Weekly, twice a month"></label>
 </div>
 </fieldset>
 <fieldset class="form-group">

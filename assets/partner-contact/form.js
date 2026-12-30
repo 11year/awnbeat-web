@@ -110,13 +110,6 @@ form.addEventListener("submit", async (event) => {
       social_platform: data.social_platform,
       social_handle: data.social_handle,
       social_url: data.social_url,
-      group_information: {
-        average_group_size: form.elements.average_group_size.valueAsNumber,
-        active_members: data.active_members ? form.elements.active_members.valueAsNumber : null,
-        activities: data.activities,
-        location: data.location,
-        meetup_frequency: data.meetup_frequency,
-      },
       shipping_address,
       ach_requested: form.elements.ach_requested.checked,
     });

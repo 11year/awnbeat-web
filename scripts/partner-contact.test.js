@@ -33,13 +33,6 @@ test("only authorized contacts with social profiles and shipping reach the inbox
     email: "test@example.org",
     social_platform: "Instagram",
     social_url: "https://www.instagram.com/exampleclub/",
-    group_information: {
-      average_group_size: 24,
-      active_members: 50,
-      activities: "Cycling",
-      location: "Dallas",
-      meetup_frequency: "Weekly",
-    },
     shipping_address: {
       recipient: "Test Host",
       line1: "100 Test Way",
@@ -78,7 +71,7 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal(fields.code, 200);
   assert.match(fields.html, /name="ach_requested" type="checkbox">/);
   assert.match(fields.html, /name="shipping_recipient" required/);
-  assert.match(fields.html, /name="average_group_size" type="number" required/);
+  assert.doesNotMatch(fields.html, /Group information|average_group_size|active_members/);
   assert.match(fields.html, /name="social_platform" required/);
   assert.match(fields.html, /name="social_url" type="url" required/);
   assert.doesNotMatch(fields.html, /add_shipping|shared-test-passcode/);
@@ -115,7 +108,17 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   assert.equal(payload.social_url, contact.social_url);
   assert.equal(payload.ach_requested, true);
   assert.equal(payload.shipping_address.city, "Dallas");
-  assert.deepEqual(payload.group_information, contact.group_information);
+  assert.equal(Object.hasOwn(payload, "group_information"), false);
+  const legacyGroup = {
+    average_group_size: 24,
+    active_members: 50,
+    activities: "Cycling",
+    location: "Dallas",
+    meetup_frequency: "Weekly",
+  };
+  assert.equal((await request({ ...contact, group_information: legacyGroup })).code, 204);
+  const { payload: legacy } = JSON.parse(queue.mock.calls.at(-1).arguments[1].body);
+  assert.deepEqual(legacy.group_information, legacyGroup);
   for (const [social_platform, social_handle, url] of [
     ["Instagram", "@exampleclub", "https://www.instagram.com/exampleclub/"],
     ["TikTok", "example.club", "https://www.tiktok.com/@example.club"],
