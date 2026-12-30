@@ -55,7 +55,7 @@ test("only authorized contacts with social profiles and shipping reach the inbox
   process.env.AWN_PARTNER_PASSCODE = passcode;
   const gate = await request();
   assert.match(gate.html, /<header class="contact-brand">/);
-  assert.doesNotMatch(gate.html, /partner-atmosphere/);
+  assert.match(gate.html, /<div class="partner-atmosphere" aria-hidden="true"><\/div>/);
   assert.match(gate.html, /Partner passcode/);
   assert.match(gate.html, /Use the private access code from Awnbeat to sign in/);
   assert.doesNotMatch(

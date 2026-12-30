@@ -13,6 +13,7 @@ exports.gate = `<!doctype html>
 <script defer src="/assets/partner-contact/form.js?v=7"></script>
 </head>
 <body class="partner-theme">
+<div class="partner-atmosphere" aria-hidden="true"></div>
 <header class="contact-brand">
   <a class="awnbeat-wordmark" href="https://awnbeat.com/" aria-label="Awnbeat home"><img src="/assets/partner-contact/awnbeat-logo.png" width="52" height="52" alt="">Awnbeat</a>
 </header>
