@@ -492,22 +492,21 @@ test("the homepage sports strip contains only sports stickers without controls",
 test("benefits link to the form, which opens an editable, prefilled Calendly embed", () => {
   const html = readFileSync(require.resolve("../brands/index.html"), "utf8");
   const script = readFileSync(require.resolve("../brands/examples.js"), "utf8");
-  const panels = {};
-  const buttons = Array.from(html.matchAll(/aria-controls="(\w+)">\s*([^<]+)<\/button>/g), ([, id, label]) => {
-    assert.ok(html.includes('id="' + id + '"'));
-    const link = new EventTarget();
-    panels[id] = { id, querySelector: () => link };
-    return Object.assign(new EventTarget(), {
-      textContent: label,
-      getAttribute: () => id,
-      setAttribute() {},
-    });
-  });
+  const benefits = html.match(/<section id="examples"[^]*?<\/section>/)[0];
   assert.deepEqual(
-    buttons.map((button) => button.textContent.trim()),
-    ["Focused reach", "Real experience", "Hot topic"],
+    [...benefits.matchAll(/class="benefit-heading">([^<]+)<\/h3>/g)].map(([, title]) => title),
+    ["Build trust with local communities", "In-person product trials", "Organic event content", "Focused digital outreach"],
   );
-  const controls = { querySelectorAll: () => buttons };
+  const photos = [...benefits.matchAll(/<img\s+src="([^"]+)"/g)].map(([, source]) => source);
+  assert.deepEqual(photos, [
+    "/brands/community-connection.jpg",
+    "/brands/product-trials.jpg",
+    "/brands/organic-event-content.jpg",
+    "/brands/focused-digital-outreach.jpg",
+  ]);
+  for (const photo of photos) require.resolve(".." + photo);
+  assert.match(benefits, /<a class="cta" href="#contact">Plan a campaign<\/a>/);
+  const campaignLink = new EventTarget();
   const brief = Object.assign(new EventTarget(), {
     elements: {
       businessName: { value: " Run & Fit " },
@@ -531,7 +530,7 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
   const booking = { hidden: true };
   const elements = {
     "#brief": brief,
-    ".switcher": controls,
+    "#examples .brand-benefits-action a": campaignLink,
     "#calendar": calendar,
     "#calendar-link": calendarLink,
     "#edit-brief": edit,
@@ -545,19 +544,10 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
     document: {
       createElement: (tag) => ({ tag }),
       querySelector: (selector) => elements[selector],
-      getElementById: (id) => panels[id],
     },
   });
-  for (const button of buttons) {
-    button.dispatchEvent(new Event("click"));
-    const active = panels[button.getAttribute("aria-controls")];
-    assert.deepEqual(
-      Object.values(panels).filter((panel) => !panel.hidden),
-      [active],
-    );
-    active.querySelector("a").dispatchEvent(new Event("click"));
-    assert.ok(!brief.hidden && booking.hidden);
-  }
+  campaignLink.dispatchEvent(new Event("click"));
+  assert.ok(!brief.hidden && booking.hidden);
   assert.equal(location.href, undefined);
   assert.equal(brief.dispatchEvent(new Event("submit", { cancelable: true })), false);
   assert.equal(location.href, undefined);
@@ -591,7 +581,7 @@ test("benefits link to the form, which opens an editable, prefilled Calendly emb
   brief.elements.businessName.value = "Runner #2";
   brief.dispatchEvent(new Event("submit", { cancelable: true }));
   assert.match(new URL(calendar.frame.src).searchParams.get("a1"), /^Business name — Runner #2/);
-  panels.reach.querySelector("a").dispatchEvent(new Event("click"));
+  campaignLink.dispatchEvent(new Event("click"));
   assert.ok(!brief.hidden && booking.hidden);
 });
 
@@ -615,7 +605,7 @@ test("marketing uses the shared animated backdrop across the whole page", () => 
 test("Awnbeat Network highlights offline opportunities in local communities", () => {
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
   const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
-  assert.match(page, /<h2>Go beyond impressions\. Create real connections\.<\/h2>/);
+  assert.match(page, /<h2[^>]*>Go beyond impressions\. Create real connections\.<\/h2>/);
   const process = page.match(/<section id="why"[^]*?<\/section>/)[0];
   assert.match(process, /Community-powered marketing at scale/);
   assert.match(process, /How an Awnbeat campaign works/);
@@ -704,16 +694,6 @@ test("the Brands page uses a single scheduling path and loads the calendar only 
     "Under $1,000", "$1,000–$4,999", "$5,000–$9,999", "$10,000+",
   ]);
   assert.doesNotMatch(page, /name="(market|audience|timing)"/);
-  const media = { reach: "focused-reach", recall: "real-experience", recommendations: "hot-topic" };
-  for (const [id, photo] of Object.entries(media)) {
-    const panel = page.split('id="' + id + '"')[1].split("</article>")[0];
-    assert.match(panel, /href="#contact"/);
-    const sources = [...panel.matchAll(/<img\s+src="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(sources, [`/brands/${photo}.webp`]);
-    assert.match(panel, /alt="[^"]+"/);
-    require.resolve(".." + sources[0]);
-  }
-  assert.equal(page.match(/class="media" data-slot=/g).length, 2);
   assert.doesNotMatch(page, /<video|<iframe|Send the draft in your email app/);
 });
 

@@ -25,8 +25,10 @@
     <link rel="preload" as="font" href="/fonts/Montserrat-VariableFont_wght.ttf" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="/assets/home/cards.css" />
     <link rel="stylesheet" href="/brands/brands.css" />
+    <link rel="stylesheet" href="/brands/benefits.css" />
     <link rel="stylesheet" href="/assets/wordmark.css" />
     <script src="/brands/examples.js" defer></script>
+    <script src="/brands/benefits.js" defer></script>
     <script src="/brands/navigation.js" defer></script>
   </head>
   <body class="awn-atmosphere">
@@ -47,70 +49,65 @@
         </p>
         <a class="cta" href="#contact">Request a call</a>
       </section>
-      <section id="examples" class="chapter wrap">
-        <h2>Go beyond impressions. Create real connections.</h2>
-        <div class="switcher" role="group" aria-label="Brand benefits" hidden>
-          <button type="button" aria-pressed="true" aria-controls="reach">Focused reach</button>
-          <button type="button" aria-pressed="false" aria-controls="recall">Real experience</button>
-          <button type="button" aria-pressed="false" aria-controls="recommendations">Hot topic</button>
+      <section id="examples" class="chapter wrap" aria-labelledby="brand-benefits-title">
+        <div class="brand-benefits">
+          <h2 id="brand-benefits-title" class="section-heading">Go beyond impressions. Create real connections.</h2>
+          <div class="benefit-display">
+            <div class="benefit-toolbar" hidden>
+              <div class="benefit-pills" role="group" aria-label="Other campaign benefits"></div>
+              <button type="button" class="benefit-close" aria-label="Close expanded card">Close <span aria-hidden="true">×</span></button>
+            </div>
+            <div class="benefit-grid">
+              <article class="benefit-card" aria-labelledby="brand-benefit-community-title">
+                <img src="/brands/community-connection.jpg" width="622" height="622" alt="" loading="lazy" />
+                <div>
+                  <h3 id="brand-benefit-community-title" class="benefit-heading">Build trust with local communities</h3>
+                  <p id="brand-benefit-community-description" class="benefit-description">Meet customers through local hosts they already know and trust. Give people a chance to ask questions, share feedback, and get to know your brand in person.</p>
+                </div>
+                <button class="benefit-expand" type="button" hidden aria-expanded="false" aria-labelledby="brand-benefit-community-expand brand-benefit-community-title" aria-controls="brand-benefit-community-description">
+                  <span id="brand-benefit-community-expand" class="benefit-expand-label">Expand</span>
+                  <span class="benefit-expand-icon" aria-hidden="true"></span>
+                </button>
+              </article>
+              <article class="benefit-card" aria-labelledby="brand-benefit-trials-title">
+                <img src="/brands/product-trials.jpg" width="622" height="622" alt="" loading="lazy" />
+                <div>
+                  <h3 id="brand-benefit-trials-title" class="benefit-heading">In-person product trials</h3>
+                  <p id="brand-benefit-trials-description" class="benefit-description">Put your product in the hands of the right people at events they already attend. Give them something to talk about with samples, demos, or take-home kits.</p>
+                </div>
+                <button class="benefit-expand" type="button" hidden aria-expanded="false" aria-labelledby="brand-benefit-trials-expand brand-benefit-trials-title" aria-controls="brand-benefit-trials-description">
+                  <span id="brand-benefit-trials-expand" class="benefit-expand-label">Expand</span>
+                  <span class="benefit-expand-icon" aria-hidden="true"></span>
+                </button>
+              </article>
+              <article class="benefit-card" aria-labelledby="brand-benefit-content-title">
+                <img src="/brands/organic-event-content.jpg" width="622" height="622" alt="" loading="lazy" />
+                <div>
+                  <h3 id="brand-benefit-content-title" class="benefit-heading">Organic event content</h3>
+                  <p id="brand-benefit-content-description" class="benefit-description">Get photos, short clips, and host recaps that show real people discovering and trying your product.</p>
+                </div>
+                <button class="benefit-expand" type="button" hidden aria-expanded="false" aria-labelledby="brand-benefit-content-expand brand-benefit-content-title" aria-controls="brand-benefit-content-description">
+                  <span id="brand-benefit-content-expand" class="benefit-expand-label">Expand</span>
+                  <span class="benefit-expand-icon" aria-hidden="true"></span>
+                </button>
+              </article>
+              <article class="benefit-card" aria-labelledby="brand-benefit-outreach-title">
+                <img src="/brands/focused-digital-outreach.jpg" width="622" height="622" alt="" loading="lazy" />
+                <div>
+                  <h3 id="brand-benefit-outreach-title" class="benefit-heading">Focused digital outreach</h3>
+                  <p id="brand-benefit-outreach-description" class="benefit-description">Reach those same communities through group chats, emails, or social posts. Give them a next step, like finding a store or claiming an offer.</p>
+                </div>
+                <button class="benefit-expand" type="button" hidden aria-expanded="false" aria-labelledby="brand-benefit-outreach-expand brand-benefit-outreach-title" aria-controls="brand-benefit-outreach-description">
+                  <span id="brand-benefit-outreach-expand" class="benefit-expand-label">Expand</span>
+                  <span class="benefit-expand-icon" aria-hidden="true"></span>
+                </button>
+              </article>
+            </div>
+          </div>
+          <div class="brand-benefits-action">
+            <a class="cta" href="#contact">Plan a campaign</a>
+          </div>
         </div>
-        <article class="benefit" id="reach">
-          <div class="media">
-            <img
-              src="/brands/focused-reach.webp"
-              width="1288"
-              height="1134"
-              alt="A local pickleball group gathers for a photo beside the indoor courts."
-              loading="lazy"
-            />
-          </div>
-          <div class="story">
-            <h3>Meet your customers on their home court.</h3>
-            <p>
-              Launching a new snack in local stores? We find pickleball groups that play nearby
-              and work with their organizers to offer players a taste between games.
-            </p>
-            <a class="cta" href="#contact">Find your audience</a>
-          </div>
-        </article>
-        <article class="benefit" id="recall">
-          <div class="media" data-slot="brand-recall">
-            <img
-              src="/brands/real-experience.webp"
-              width="1224"
-              height="766"
-              alt="Four players face off in a doubles pickleball game."
-              loading="lazy"
-            />
-          </div>
-          <div class="story">
-            <h3>Be part of the experience.</h3>
-            <p>
-              How does your paddle feel on a backhand? At a local doubles night, the host can invite
-              players to try yours for a game and compare it with their own.
-            </p>
-            <a class="cta" href="#contact">Plan an experience</a>
-          </div>
-        </article>
-        <article class="benefit" id="recommendations">
-          <div class="media" data-slot="word-of-mouth">
-            <img
-              src="/brands/hot-topic.webp"
-              width="1152"
-              height="1164"
-              alt="Four teammates show their pickleball paddles across the net."
-              loading="lazy"
-            />
-          </div>
-          <div class="story">
-            <h3>Give teammates something to talk about.</h3>
-            <p>
-              “What paddle was that?” A photo and a product link in the group chat give players an easy
-              way to share a recommendation after the match.
-            </p>
-            <a class="cta" href="#contact">Explore a partnership</a>
-          </div>
-        </article>
       </section>
       <section id="research" class="chapter wrap" aria-labelledby="research-title">
         <p class="eyebrow">Industry research</p>

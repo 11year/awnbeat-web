@@ -1,25 +1,4 @@
-const controls = document.querySelector(".switcher");
-const options = [...controls.querySelectorAll("button")];
 const brief = document.querySelector("#brief");
-
-function selectBenefit(selected) {
-  for (const button of options) {
-    const active = button === selected;
-    button.setAttribute("aria-pressed", String(active));
-    document.getElementById(button.getAttribute("aria-controls")).hidden = !active;
-  }
-}
-
-for (const button of options) {
-  button.addEventListener("click", () => selectBenefit(button));
-  const benefit = document.getElementById(button.getAttribute("aria-controls"));
-  benefit.querySelector("a").addEventListener("click", () => {
-    if (!booking.hidden) editDetails();
-  });
-}
-
-selectBenefit(options[0]);
-controls.hidden = false;
 brief.hidden = false;
 
 const booking = document.querySelector("#booking");
@@ -46,6 +25,9 @@ function editDetails() {
 }
 
 editBrief.addEventListener("click", editDetails);
+document.querySelector("#examples .brand-benefits-action a").addEventListener("click", () => {
+  if (!booking.hidden) editDetails();
+});
 
 brief.addEventListener("submit", (event) => {
   event.preventDefault();
