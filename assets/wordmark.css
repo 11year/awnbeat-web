@@ -1,17 +1,10 @@
-@font-face {
-  font-family: "Hanken Grotesk";
-  src: url("/brands/hanken-grotesk.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .awnbeat-wordmark {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-height: 44px;
   color: #202124;
-  font: 400 29px/1.5 "Hanken Grotesk", sans-serif;
+  font: 400 29px/1.5 var(--awnbeat-font);
   letter-spacing: -.05em;
   text-decoration: none;
   white-space: nowrap;

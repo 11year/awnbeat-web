@@ -31,7 +31,8 @@ module.exports = async function handler(req, res) {
   res.end(`<!doctype html><html lang="en"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow"><title>My dashboard | Awnbeat</title>
-  <link rel="icon" href="/awnbeat-favicon.png"><link rel="stylesheet" href="/assets/event-detail/event.css">
+  <link rel="icon" href="/awnbeat-favicon.png"><link rel="stylesheet" href="/assets/typography.css">
+  <link rel="stylesheet" href="/assets/event-detail/event.css">
   <link rel="stylesheet" href="/assets/dashboard/dashboard.css">
   <script defer src="/assets/vendor/supabase-2.120.0/supabase.js"></script>
   <script defer src="/assets/dashboard/dashboard.js"></script><script defer src="/assets/event-detail/auth.js"></script>

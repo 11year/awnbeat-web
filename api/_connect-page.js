@@ -26,15 +26,8 @@ function pageHtml({ title, heading, body, hint }) {
   <title>${escapeHtml(title)}</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/assets/typography.css">
   <style>
-    @font-face {
-      font-family: "Montserrat";
-      src: url("/fonts/Montserrat-VariableFont_wght.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     * { box-sizing: border-box; }
 
     html, body { min-height: 100%; margin: 0; }
@@ -48,7 +41,6 @@ function pageHtml({ title, heading, body, hint }) {
       padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
       color: #1a1a1a;
       background: transparent;
-      font-family: "Montserrat", sans-serif;
       font-weight: 400;
       text-align: center;
     }

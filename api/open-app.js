@@ -12,15 +12,8 @@ function pageHtml(url) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Open in Awnbeat</title>
+  <link rel="stylesheet" href="/assets/typography.css">
   <style>
-    @font-face {
-      font-family: "Montserrat";
-      src: url("/fonts/Montserrat-VariableFont_wght.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     * { box-sizing: border-box; }
 
     html, body { min-height: 100%; margin: 0; }
@@ -34,7 +27,6 @@ function pageHtml(url) {
       padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
       color: #1a1a1a;
       background: transparent;
-      font-family: "Montserrat", sans-serif;
       font-weight: 400;
       text-align: center;
     }
@@ -213,6 +205,6 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   return res.status(200).send(pageHtml(url));
 };

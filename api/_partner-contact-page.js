@@ -7,6 +7,7 @@ exports.gate = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partner contact information · Awnbeat</title>
 <link rel="icon" href="/assets/partner-contact/awnbeat-logo.png">
+<link rel="stylesheet" href="/assets/typography.css">
 <link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/assets/partner-contact/form.css?v=8">
 <link rel="stylesheet" href="/assets/wordmark.css">

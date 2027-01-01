@@ -69,6 +69,7 @@ module.exports = async function handler(req, res) {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partner List request | Awnbeat</title>
+<link rel="stylesheet" href="/assets/typography.css">
 <link rel="stylesheet" href="/brands/partner-theme.css">
 <link rel="stylesheet" href="/partners/partners.css">
 <link rel="stylesheet" href="/assets/wordmark.css">

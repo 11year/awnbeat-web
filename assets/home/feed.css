@@ -490,7 +490,7 @@
   background-size: 24px 24px;
   background-position: center;
   height: clamp(220px, 24vw, 300px);
-  font-family: Montserrat, sans-serif;
+  font-family: var(--awnbeat-font);
   z-index: 0;
 }
 .places-map .leaflet-tile-pane {

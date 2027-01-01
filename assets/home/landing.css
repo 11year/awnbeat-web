@@ -10,11 +10,10 @@ body:not(.signed) {
   --control-line: color-mix(in srgb, var(--ink) 48%, transparent);
   --radius: clamp(22px, 2.5vw, 40px);
   --nav: 88px;
-  --font-display: "Hanken Grotesk", sans-serif;
   isolation: isolate;
   color-scheme: only light;
   background: var(--paper);
-  font: 450 1rem/1.5 var(--font-display);
+  font: 450 1rem/1.5 var(--awnbeat-font);
   letter-spacing: -.012em;
   -webkit-font-smoothing: antialiased;
 }
@@ -133,7 +132,7 @@ body:not(.signed) .bottom a:hover::after {
 .welcome h1,
 .tour h2,
 .download h2 {
-  font: 600 clamp(40px, 4.85vw, 74px)/1.01 var(--font-display);
+  font: 600 clamp(40px, 4.85vw, 74px)/1.01 var(--awnbeat-font);
   letter-spacing: -.057em;
   text-wrap: balance;
 }

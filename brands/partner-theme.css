@@ -1,13 +1,5 @@
 /* Also shipped by awnbeat-web as brands/partner-theme.css. */
-@font-face {
-  font-family: "Hanken Grotesk";
-  src: url("./hanken-grotesk.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .partner-theme {
-  --partner-font: "Hanken Grotesk", system-ui, sans-serif;
   --partner-ground: #fdf6e3;
   --partner-ink: #18211c;
   --partner-body: #425047;
@@ -30,7 +22,7 @@
   background: var(--partner-ground);
   color: var(--partner-ink);
   color-scheme: only light;
-  font: 400 16px/1.5 var(--partner-font);
+  font: 400 16px/1.5 var(--awnbeat-font);
   letter-spacing: -0.014em;
   -webkit-font-smoothing: antialiased;
 }
@@ -139,7 +131,7 @@
 }
 
 .partner-theme :is(h1, h2, h3) {
-  font-family: var(--partner-font);
+  font-family: var(--awnbeat-font);
   font-weight: 560;
   letter-spacing: -0.054em;
   line-height: 1.08;
@@ -179,7 +171,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 400 clamp(20px, 2.15vw, 29px)/1.05 var(--partner-font);
+  font: 400 clamp(20px, 2.15vw, 29px)/1.05 var(--awnbeat-font);
   letter-spacing: -0.05em;
   white-space: nowrap;
 }

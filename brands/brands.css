@@ -1,9 +1,3 @@
-@font-face {
-  font-family: "Montserrat";
-  src: url("/fonts/Montserrat-VariableFont_wght.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
   color-scheme: only light;
   --green: #8cd9a6;
@@ -14,7 +8,7 @@
   --space: clamp(64px, 6.5vw, 92px);
   color: var(--ink);
   background: #fdf6e3;
-  font: 450 17px/1.55 "Montserrat", system-ui, sans-serif;
+  font: 450 17px/1.55 var(--awnbeat-font);
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   scroll-padding-top: 24px;
