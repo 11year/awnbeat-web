@@ -439,6 +439,10 @@
   .signed .awnbeat-wordmark {
     color: var(--ink);
   }
+  .signed .awnbeat-wordmark img {
+    background-color: #f3f7f5;
+    border-radius: 50%;
+  }
   .signed #suggestion b {
     color: #abefc4;
   }

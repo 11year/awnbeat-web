@@ -454,19 +454,19 @@ test("the homepage links to the brand and partner sites and keeps a compact copy
   assert.match(brands, /id="examples"/);
 });
 
-test("Explore and the business pages use the Awnbeat home wordmark", () => {
+test("Explore and the business pages use the black Awnbeat home wordmark", () => {
   const read = name => readFileSync(require.resolve(name), "utf8");
   const pages = [
     [read("../index.html"), "/"],
     [read("../brands/index.html"), "https://awnbeat.com/"],
     [read("../partners/index.html"), "https://awnbeat.com/"],
-    [require("../api/_partner-contact-page").gate, "https://awnbeat.com/", "/assets/partner-contact/awnbeat-logo.png"],
+    [require("../api/_partner-contact-page").gate, "https://awnbeat.com/"],
   ];
-  for (const [page, href, logo = "/awnbeat-logo-mark.png"] of pages) {
+  for (const [page, href] of pages) {
     const header = page.match(/<header[^>]*>[^]*?<\/header>/)[0];
     const wordmark = header.match(/<a class="awnbeat-wordmark" href="([^"]+)" aria-label="Awnbeat home">([^]*?)<\/a>/);
     assert.equal(wordmark?.[1], href);
-    assert.equal(wordmark[2].match(/^<img src="([^"]+)"[^>]*>Awnbeat$/)?.[1], logo);
+    assert.match(wordmark[2], /^<img src="\/partners\/black-logo\.png"[^>]*>Awnbeat$/);
     assert.match(page, /href="\/assets\/wordmark\.css"/);
   }
 });

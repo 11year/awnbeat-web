@@ -14,8 +14,9 @@ body {
 }
 .contact-brand {
   display: flex;
-  justify-content: center;
-  padding: clamp(12px, 2vw, 24px) 16px 0;
+  width: min(89%, 1200px);
+  margin-inline: auto;
+  padding-top: clamp(12px, 2vw, 24px);
 }
 .contact-brand .awnbeat-wordmark {
   gap: 6px;
@@ -26,7 +27,6 @@ body {
 .contact-brand .awnbeat-wordmark img {
   width: clamp(42px, 5vw, 52px);
 }
-.contact-brand .awnbeat-wordmark img,
 .welcome img {
   filter: brightness(0);
 }

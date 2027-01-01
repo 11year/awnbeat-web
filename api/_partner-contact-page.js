@@ -8,14 +8,14 @@ exports.gate = `<!doctype html>
 <title>Partner contact information · Awnbeat</title>
 <link rel="icon" href="/assets/partner-contact/awnbeat-logo.png">
 <link rel="stylesheet" href="/brands/partner-theme.css">
-<link rel="stylesheet" href="/assets/partner-contact/form.css?v=7">
+<link rel="stylesheet" href="/assets/partner-contact/form.css?v=8">
 <link rel="stylesheet" href="/assets/wordmark.css">
 <script defer src="/assets/partner-contact/form.js?v=7"></script>
 </head>
 <body class="partner-theme">
 <div class="partner-atmosphere" aria-hidden="true"></div>
 <header class="contact-brand">
-  <a class="awnbeat-wordmark" href="https://awnbeat.com/" aria-label="Awnbeat home"><img src="/assets/partner-contact/awnbeat-logo.png" width="52" height="52" alt="">Awnbeat</a>
+  <a class="awnbeat-wordmark" href="https://awnbeat.com/" aria-label="Awnbeat home"><img src="/partners/black-logo.png" width="52" height="52" alt="">Awnbeat</a>
 </header>
 <main>
 <form class="partner-glass partner-ring" method="post" action="/contact">
