@@ -727,8 +727,9 @@ test("the Brands and partner domains have their own homepages", () => {
 test("the partner homepage gives new organizers and invitees separate entry points", () => {
   const page = readFileSync(require.resolve("../partners/index.html"), "utf8");
   assert.match(page, /<link rel="canonical" href="https:\/\/partners\.awnbeat\.com\/"\s*\/>/);
-  assert.match(page, /href="mailto:jay@awnbeat\.com\?subject=Awnbeat%20Partner%20List">Email to join/);
+  assert.match(page, /href="#join-title">Request to join/);
   assert.match(page, /href="https:\/\/partners\.awnbeat\.com\/contact">Partner contact form/);
   assert.match(page, /href="https:\/\/brands\.awnbeat\.com\/">For Brands/);
-  assert.doesNotMatch(page, /<(?:form|iframe)\b/);
+  assert.match(page, /<form class="join-form" action="\/api\/partner-join" method="post" aria-labelledby="join-title">/);
+  assert.doesNotMatch(page, /<iframe\b|mailto:/);
 });

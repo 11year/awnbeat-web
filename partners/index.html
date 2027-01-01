@@ -4,50 +4,52 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fdf6e3" />
-    <title>Awnbeat Partners | Host sponsored sports and fitness events</title>
-    <meta name="description" content="Join the Awnbeat Partner List to get matched with paid brand campaigns for the sports and fitness events you already host." />
+    <title>Awnbeat Partners | Sponsorships for community organizers</title>
+    <meta name="description" content="Join the Awnbeat Partner List to get matched with paid brand campaigns for the events your community already hosts." />
     <link rel="canonical" href="https://partners.awnbeat.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://partners.awnbeat.com/" />
     <meta property="og:title" content="Awnbeat Partners | Get paid to host brand campaigns" />
-    <meta property="og:description" content="Bring brands to the games, runs, and classes your community already attends." />
-    <meta property="og:image" content="https://partners.awnbeat.com/assets/home/landing/groups.webp" />
-    <meta property="og:image:alt" content="A group running together by the water in Dallas" />
+    <meta property="og:description" content="We match community organizers with brands that pay them to introduce products at their events." />
+    <meta property="og:image" content="https://partners.awnbeat.com/partners/focused-reach-blurred.jpg" />
+    <meta property="og:image:alt" content="A group posing with paddles at an indoor pickleball court, with faces blurred for privacy" />
     <link rel="icon" href="/awnbeat-logo-mark.png" />
     <link rel="preload" href="/brands/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/brands/partner-theme.css" />
     <link rel="stylesheet" href="/partners/partners.css" />
     <link rel="stylesheet" href="/assets/wordmark.css" />
+    <script src="/partners/join.js" defer></script>
   </head>
   <body class="partner-theme partner-landing">
     <div class="partner-atmosphere" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="partner-header wrap">
       <a class="awnbeat-wordmark" href="https://awnbeat.com/" aria-label="Awnbeat home"><img src="/awnbeat-logo-mark.png" width="53" height="53" alt="" />Awnbeat</a>
+      <span class="partner-title">Partners</span>
       <a class="action action-secondary" href="https://partners.awnbeat.com/contact">Partner contact form</a>
     </header>
     <main id="main">
       <section class="hero wrap" aria-labelledby="page-title">
         <div class="hero-copy">
           <h1 id="page-title">Earn from the events you already host.</h1>
-          <p>Join the Awnbeat Partner List. We match sports and fitness organizers with brands that pay you to introduce products to your members at games, runs, and classes.</p>
-          <a class="action action-primary" href="mailto:jay@awnbeat.com?subject=Awnbeat%20Partner%20List">Email to join</a>
+          <p>Join the Awnbeat Partner List. We match community organizers with brands that pay them to introduce products at events, from a one-time group walk to a weekly game.</p>
+          <a class="action action-primary" href="#join-title">Request to join</a>
         </div>
         <img
           class="hero-photo"
-          src="/assets/home/landing/groups.webp"
-          width="840"
-          height="473"
-          alt="A group running together by the water in Dallas"
+          src="/partners/focused-reach-blurred.jpg"
+          width="1337"
+          height="1177"
+          alt="A group posing with paddles at an indoor pickleball court, with faces blurred for privacy"
           fetchpriority="high"
         />
       </section>
-      <section class="chapter wrap" aria-labelledby="process-title">
+      <section class="chapter process wrap" aria-labelledby="process-title">
         <h2 id="process-title">How partnerships work</h2>
         <ol class="steps">
           <li>
             <h3>Tell us about your group</h3>
-            <p>Share what you play, where you meet, and what a typical event looks like.</p>
+            <p>Share what your group does, where you meet, and what a typical event looks like.</p>
           </li>
           <li>
             <h3>Choose a campaign</h3>
@@ -55,7 +57,7 @@
           </li>
           <li>
             <h3>Host and get paid</h3>
-            <p>Bring the product to your regular session and get paid after you complete the agreed work.</p>
+            <p>Bring the product to your event and get paid after you complete the agreed work.</p>
           </li>
         </ol>
       </section>
@@ -86,11 +88,67 @@
         </div>
       </section>
       <section class="join wrap" aria-labelledby="join-title">
-        <div>
-          <h2 id="join-title">Join the Awnbeat Partner List</h2>
-          <p>Tell us who you organize for and where you play.</p>
+        <div class="join-intro">
+          <h2 id="join-title" tabindex="-1">Join the Awnbeat Partner List</h2>
+          <img class="join-logo" src="/partners/black-logo.png" width="1254" height="1254" alt="" />
         </div>
-        <a class="action action-primary" href="mailto:jay@awnbeat.com?subject=Awnbeat%20Partner%20List">Email to join</a>
+        <form class="join-form" action="/api/partner-join" method="post" aria-labelledby="join-title">
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="join-fields">
+              <label>
+                First name
+                <input name="first_name" autocomplete="given-name" maxlength="100" required />
+              </label>
+              <label>
+                Last name
+                <input name="last_name" autocomplete="family-name" maxlength="100" required />
+              </label>
+              <label>
+                Contact email
+                <input name="email" type="email" autocomplete="email" maxlength="254" required />
+              </label>
+              <label>
+                Your role in the community
+                <input name="community_role" autocomplete="organization-title" maxlength="80" placeholder="e.g. Founder or event organizer" required />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Your community</legend>
+            <div class="join-fields">
+              <label>
+                Community name
+                <input name="community_name" autocomplete="organization" maxlength="160" required />
+              </label>
+              <label>
+                Group type
+                <input name="group_type" maxlength="160" placeholder="e.g. Sports, fitness, or social" required />
+              </label>
+              <label>
+                Meeting frequency
+                <input name="meeting_frequency" maxlength="80" placeholder="Weekly, bi-weekly, or monthly" required />
+              </label>
+              <label>
+                Monthly attendance
+                <input name="monthly_attendance" type="number" min="0" max="2000000000" step="1" inputmode="numeric" placeholder="Estimated total across events" required />
+              </label>
+              <label>
+                Social media link
+                <input name="social_url" type="url" pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" maxlength="2048" placeholder="https://…" required />
+              </label>
+              <label>
+                Social media followers
+                <input name="social_followers" type="number" min="0" max="2000000000" step="1" inputmode="numeric" placeholder="Approximate followers on this profile" required />
+              </label>
+            </div>
+          </fieldset>
+          <label hidden>Leave this blank<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="join-submit">
+            <button class="action action-primary" type="submit">Request to join</button>
+            <p class="join-status" role="status"></p>
+          </div>
+        </form>
       </section>
     </main>
     <footer class="partner-footer wrap">
