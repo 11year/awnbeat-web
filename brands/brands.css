@@ -50,7 +50,6 @@ h2 { font-size: clamp(36px, 4.2vw, 54px); }
 h3 { font-size: 23px; letter-spacing: -0.035em; }
 p { text-wrap: pretty; color: var(--body); }
 .lead, #contact-intro { margin-top: 20px; font-size: 18px; }
-.eyebrow { font-size: 15px; margin-bottom: 14px; font-weight: 550; }
 nav, .cta, footer .wrap { display: flex; align-items: center; }
 .skip {
   position: absolute;
@@ -153,14 +152,6 @@ h1 {
   grid-template-columns: 1fr 1.08fr;
   gap: clamp(36px, 6vw, 96px);
   align-items: center;
-}
-#advantage .eyebrow {
-  font-size: 0.8em;
-  color: var(--accent-text);
-  font-weight: 720;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 18px;
 }
 #advantage .lead {
   margin-top: 22px;

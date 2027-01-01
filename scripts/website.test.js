@@ -606,8 +606,8 @@ test("Awnbeat Network highlights offline opportunities in local communities", ()
   const page = readFileSync(require.resolve("../brands/index.html"), "utf8");
   const planner = readFileSync(require.resolve("../brands/examples.js"), "utf8");
   assert.match(page, /<h2[^>]*>Go beyond impressions\. Create real connections\.<\/h2>/);
+  assert.doesNotMatch(page, /Industry research|The Awnbeat advantage|Community-powered marketing at scale/i);
   const process = page.match(/<section id="why"[^]*?<\/section>/)[0];
-  assert.match(process, /Community-powered marketing at scale/);
   assert.match(process, /How an Awnbeat campaign works/);
   assert.deepEqual(
     [...process.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, title]) => title),
@@ -645,7 +645,7 @@ test("The budget example follows industry research and precedes the campaign pro
   assert.match(research, /working professionals/);
   assert.match(research, /more inclined to buy/);
   assert.doesNotMatch(research, /\bdecal\b/);
-  assert.match(research, /Industry research/);
+  assert.match(research, /Can a live event change how people see a brand\?/);
   const afterResearch = page.slice(page.indexOf(research) + research.length).trimStart();
   const example = afterResearch.match(/^<section id="advantage"[^]*?<\/section>/)[0];
   assert.ok(afterResearch.slice(example.length).trimStart().startsWith('<section id="why"'));
